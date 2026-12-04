@@ -1,0 +1,11 @@
+#Entornos virtuales
+venv/
+.venv/
+env/
+
+#Archivos de python
+__pycache__/
+*.pyc
+
+#De PyCharm
+.idea/
