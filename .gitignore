@@ -9,3 +9,6 @@ __pycache__/
 
 #De PyCharm
 .idea/
+
+#Base de datos de pruebas
+*.db
