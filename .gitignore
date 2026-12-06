@@ -12,3 +12,7 @@ __pycache__/
 
 #Base de datos de pruebas
 *.db
+
+#Carpeta con archivos generados durante tiempo de ejecución
+data/*
+!data/.gitkeep
