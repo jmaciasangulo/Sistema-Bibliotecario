@@ -6,7 +6,7 @@ from models.respuestas.respuestas_db import Respuesta
 
 @dataclass(frozen=True)
 class Estado400(Respuesta):
-    """ODT de respuesta. Estado 400. Petición mal formada o con datos invalidos"""
+    """ODT de respuesta. Estado 400. Petición mal formada"""
 
     @property
     def codigo_estado(self)-> int:
@@ -18,7 +18,7 @@ class Estado400(Respuesta):
 
     @property
     def mensaje(self)-> str:
-        return "400 Bad Request. Peticion mal formada o con datos invalidos"
+        return "400 Bad Request. Peticion mal formada"
 
     @property
     def error(self)-> str:
