@@ -4,6 +4,7 @@ import sqlite3
 import types
 from pathlib import Path
 from types import MappingProxyType
+from core.decoradores import inmutable
 
 DEFAULT_DB_PATH: Path = Path(__file__).resolve().parents[2]/ "data" / "biblioteca.db"
 
@@ -19,6 +20,7 @@ CAMPOS_TABLA_ADMINISTRADORES: types.MappingProxyType = MappingProxyType({
         "sesion_activa": "Sesion activa",
 })
 
+@inmutable("db_path")
 class Database:
     """Clase Gestora de Conexión a la base de datos"""
 
