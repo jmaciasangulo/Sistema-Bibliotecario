@@ -1,12 +1,29 @@
 """Módulo para Gestión de Conexión a la base de datos; Connection Manager"""
 
 import sqlite3
+import types
 from pathlib import Path
+from types import MappingProxyType
 
 DEFAULT_DB_PATH: Path = Path(__file__).resolve().parents[2]/ "data" / "biblioteca.db"
 
+TABLA_ADMINISTRADORES: str = "administradores"
+CAMPOS_TABLA_ADMINISTRADORES: types.MappingProxyType = MappingProxyType({
+        "id_administrador": "ID de Administrador",
+        "nombre": "Nombre",
+        "apellidos": "Apellidos",
+        "email": "Email",
+        "hash_contrasena": "Hash de contraseña",
+        "hash_pin": "Hash de pin",
+        "imagen_perfil": "Imagen de perfil",
+        "sesion_activa": "Sesion activa",
+})
+
 class Database:
     """Clase Gestora de Conexión a la base de datos"""
+
+    TABLA_ADMINISTRADORES = TABLA_ADMINISTRADORES
+    CAMPOS_TABLA_ADMINISTRADORES = CAMPOS_TABLA_ADMINISTRADORES
 
     def __init__(self, db_path: Path | str | None = None) -> None:
         """Inicializa la conexión a la base de datos"""
@@ -22,8 +39,8 @@ class Database:
         with self.abrir_conexion() as conexion:
             cursor = conexion.cursor()
 
-            cursor.execute('''
-                CREATE TABLE IF NOT EXISTS administradores (
+            cursor.execute(f'''
+                CREATE TABLE IF NOT EXISTS {self.TABLA_ADMINISTRADORES} (
                     id_administrador TEXT PRIMARY KEY,
                     nombre TEXT NOT NULL,
                     apellidos TEXT NOT NULL,
