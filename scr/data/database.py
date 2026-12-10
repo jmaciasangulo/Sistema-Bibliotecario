@@ -12,14 +12,14 @@ class Database:
         """Inicializa la conexión a la base de datos"""
         self.db_path = DEFAULT_DB_PATH if db_path is None else Path(db_path)
 
-    def conexion(self) -> sqlite3.Connection:
+    def abrir_conexion(self) -> sqlite3.Connection:
         """Retorna el objeto Connection que representa la conexión de la base de datos"""
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         return sqlite3.connect(self.db_path)
 
     def inicializar_tablas(self) -> None:
         """Crea las tablas de la base de datos de no existir"""
-        with self.conexion() as conexion:
+        with self.abrir_conexion() as conexion:
             cursor = conexion.cursor()
 
             cursor.execute('''
