@@ -59,7 +59,7 @@ class Database:
                         CHECK (lenght(imagen_perfil) > 0),
                     sesion_activa INTEGER NOT NULL
                         CHECK (sesion_activa in (0, 1))
-                )
+                ) STRICT
             ''')
 
             conexion.commit()
