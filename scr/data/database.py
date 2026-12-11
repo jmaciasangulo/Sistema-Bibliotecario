@@ -43,14 +43,22 @@ class Database:
 
             cursor.execute(f'''
                 CREATE TABLE IF NOT EXISTS {self.TABLA_ADMINISTRADORES} (
-                    id_administrador TEXT PRIMARY KEY,
-                    nombre TEXT NOT NULL,
-                    apellidos TEXT NOT NULL,
-                    email TEXT NOT NULL UNIQUE,
-                    hash_contrasena TEXT NOT NULL,
-                    hash_pin TEXT NOT NULL,
-                    imagen_perfil BLOB NOT NULL,
+                    id_administrador TEXT PRIMARY KEY NOT NULL
+                        CHECK (lenght(trim(id_administrador)) > 0),
+                    nombre TEXT NOT NULL
+                        CHECK (lenght(trim(nombre)) > 0),
+                    apellidos TEXT NOT NULL
+                        CHECK (lenght(trim(apellidos)) > 0),
+                    email TEXT NOT NULL UNIQUE
+                        CHECK (lenght(trim(email)) > 0),
+                    hash_contrasena TEXT NOT NULL
+                        CHECK (lenght(trim(hash_contrasena)) > 0),
+                    hash_pin TEXT NOT NULL
+                        CHECK (lenght(trim(hash_pin)) > 0),
+                    imagen_perfil BLOB NOT NULL
+                        CHECK (lenght(imagen_perfil) > 0),
                     sesion_activa INTEGER NOT NULL
+                        CHECK (sesion_activa in (0, 1))
                 )
             ''')
 
