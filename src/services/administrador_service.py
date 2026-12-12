@@ -29,6 +29,9 @@ PATRON_EMAIL: str = (
 PATRON_PIN: str = r"^\d{4}$"
 MAX_INTENTOS_GENERACION_ID: int = 10
 LONGITUD_MINIMA_CONTRASENA: int = 8
+EXTENSIONES_IMAGEN_VALIDAS: frozenset[str] = frozenset(
+    {".png", ".jpg", ".jpeg", ".webp"}
+)
 
 
 @inmutable("administrador_dao", "ruta_imagen_perfil")
@@ -243,3 +246,35 @@ class AdministradorService:
             return Estado422("El formato del correo electrónico no es válido")
 
         return self.administrador_dao.actualizar_email_admin(id_limpio, email_limpio)
+
+    def actualizar_imagen_perfil(
+        self, id_administrador: str, ruta_imagen: Path | str
+    ) -> Respuesta:
+        """Valida y actualiza la imagen de perfil de un administrador"""
+        id_limpio = id_administrador.strip()
+
+        if not id_limpio:
+            return Estado422("El ID de administrador no puede estar vacío")
+
+        if isinstance(ruta_imagen, str) and not ruta_imagen.strip():
+            return Estado422("La ruta de la imagen no puede estar vacía")
+
+        ruta = Path(ruta_imagen)
+
+        try:
+            if not ruta.is_file():
+                return Estado422("El archivo de imagen especificado no existe")
+
+            if ruta.suffix.lower() not in EXTENSIONES_IMAGEN_VALIDAS:
+                return Estado422(
+                    "Formato de imagen no válido. Use .png, .jpg, .jpeg o .webp"
+                )
+
+            bytes_imagen = ruta.read_bytes()
+        except OSError:
+            return Estado500()
+
+        if not bytes_imagen:
+            return Estado422("El archivo de imagen está vacío")
+
+        return self.administrador_dao.actualizar_img_admin(id_limpio, bytes_imagen)
