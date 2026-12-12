@@ -1,0 +1,155 @@
+"""Módulo que aloja la clase AdministradorService"""
+
+from pathlib import Path
+import re
+import secrets
+
+import bcrypt
+
+from core.decoradores import inmutable
+from data.administrador_dao import AdministradorDAO
+from models.administrador import Administrador
+from models.respuestas import Estado200, Estado404, Estado422, Estado500, Respuesta
+
+DEFAULT_IMAGEN_PERFIL_PATH: Path = (
+    Path(__file__).resolve().parents[2] / "assets" / "images" / "default_avatar.jpg"
+)
+PATRON_EMAIL: str = (
+    r"[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*"
+    r"@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}"
+)
+PATRON_PIN: str = r"^\d{4}$"
+MAX_INTENTOS_GENERACION_ID: int = 10
+LONGITUD_MINIMA_CONTRASENA: int = 8
+
+
+@inmutable("administrador_dao", "ruta_imagen_perfil")
+class AdministradorService:
+    """Clase AdministradorService, encargada de la lógica de negocio de los administradores"""
+
+    def __init__(
+        self,
+        administrador_dao: AdministradorDAO,
+        ruta_imagen_perfil: Path | str | None = None,
+    ) -> None:
+        """Inicializa el servicio de administradores con sus dependencias"""
+        self.administrador_dao = administrador_dao
+        self.ruta_imagen_perfil = (
+            DEFAULT_IMAGEN_PERFIL_PATH
+            if ruta_imagen_perfil is None
+            else Path(ruta_imagen_perfil)
+        )
+
+    @staticmethod
+    def _es_email_valido(email: str) -> bool:
+        """Valida si el correo electrónico cumple con un formato válido"""
+        return bool(re.fullmatch(PATRON_EMAIL, email))
+
+    @staticmethod
+    def _es_pin_valido(pin: str) -> bool:
+        """Valida si el PIN contiene exactamente 4 dígitos numéricos"""
+        return bool(re.fullmatch(PATRON_PIN, pin, re.ASCII))
+
+    @staticmethod
+    def _hashear_secreto(texto_plano: str) -> str:
+        """Genera un hash bcrypt en formato str a partir de un texto plano"""
+        return bcrypt.hashpw(
+            texto_plano.encode("utf-8"),
+            bcrypt.gensalt(),
+        ).decode("utf-8")
+
+    def _generar_id_unico(self, nombre: str, apellidos: str) -> str:
+        """Genera un ID único con formato AD_INICIALES_XXXX verificando en la BD"""
+        iniciales = "".join(
+            palabra[0].upper()
+            for palabra in f"{nombre} {apellidos}".split()
+        )
+        if not iniciales:
+            raise ValueError(
+                "Se requiere al menos un nombre o apellido válido para generar el ID"
+            )
+
+        for _ in range(MAX_INTENTOS_GENERACION_ID):
+            numero = f"{secrets.randbelow(10000):04d}"
+            id_candidato = f"AD_{iniciales}_{numero}"
+            respuesta = self.administrador_dao.obtener_admin_por_id(id_candidato)
+            if isinstance(respuesta, Estado404):
+                return id_candidato
+
+        raise RuntimeError(
+            "No se pudo generar un ID único de administrador tras varios intentos"
+        )
+
+    def _cargar_avatar_por_defecto(self) -> bytes:
+        """Lee y retorna los bytes de la imagen de perfil por defecto"""
+        return self.ruta_imagen_perfil.read_bytes()
+
+    def registrar_administrador(
+        self,
+        nombre: str,
+        apellidos: str,
+        email: str,
+        contrasena: str,
+        confirmar_contrasena: str,
+        pin: str,
+    ) -> Respuesta:
+        """Valida los datos y registra un nuevo administrador en la base de datos"""
+        nombre_limpio = nombre.strip()
+        apellidos_limpios = apellidos.strip()
+        email_limpio = email.strip().lower()
+
+        if not nombre_limpio:
+            return Estado422("El nombre no puede estar vacío")
+        if not apellidos_limpios:
+            return Estado422("Los apellidos no pueden estar vacíos")
+        if not email_limpio:
+            return Estado422("El correo electrónico no puede estar vacío")
+        if not contrasena or not contrasena.strip():
+            return Estado422("La contraseña no puede estar vacía")
+        if not confirmar_contrasena or not confirmar_contrasena.strip():
+            return Estado422("La confirmación de contraseña no puede estar vacía")
+        if not pin or not pin.strip():
+            return Estado422("El PIN no puede estar vacío")
+
+        if not self._es_email_valido(email_limpio):
+            return Estado422("El formato del correo electrónico no es válido")
+
+        if len(contrasena) < LONGITUD_MINIMA_CONTRASENA:
+            return Estado422(
+                f"La contraseña debe tener al menos {LONGITUD_MINIMA_CONTRASENA} caracteres"
+            )
+        if contrasena != confirmar_contrasena:
+            return Estado422("Las contraseñas no coinciden")
+
+        if not self._es_pin_valido(pin):
+            return Estado422("El PIN debe contener exactamente 4 dígitos numéricos")
+
+        respuesta_email = self.administrador_dao.obtener_admin_por_email(email_limpio)
+        if isinstance(respuesta_email, Estado200):
+            return Estado422("El correo electrónico ya está registrado")
+        if isinstance(respuesta_email, Respuesta) and not isinstance(
+            respuesta_email, Estado404
+        ):
+            return respuesta_email
+
+        try:
+            id_administrador = self._generar_id_unico(nombre_limpio, apellidos_limpios)
+            imagen_perfil = self._cargar_avatar_por_defecto()
+        except (OSError, RuntimeError):
+            return Estado500()
+
+        hash_contrasena = self._hashear_secreto(contrasena)
+        hash_pin = self._hashear_secreto(pin)
+
+        nuevo_administrador = Administrador(
+            id_administrador=id_administrador,
+            nombre=nombre_limpio,
+            apellidos=apellidos_limpios,
+            email=email_limpio,
+            hash_contrasena=hash_contrasena,
+            hash_pin=hash_pin,
+            imagen_perfil=imagen_perfil,
+            sesion_activa=True,
+        )
+
+        return self.administrador_dao.crear_admin(nuevo_administrador)
