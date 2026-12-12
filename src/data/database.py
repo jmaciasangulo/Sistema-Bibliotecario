@@ -1,0 +1,70 @@
+"""Módulo para Gestión de Conexión a la base de datos; Connection Manager"""
+
+import sqlite3
+import types
+from pathlib import Path
+from types import MappingProxyType
+from core.decoradores import inmutable
+
+DEFAULT_DB_PATH: Path = Path(__file__).resolve().parents[2]/ "data" / "biblioteca.db"
+
+TABLA_ADMINISTRADORES: str = "administradores"
+CAMPOS_TABLA_ADMINISTRADORES: types.MappingProxyType = MappingProxyType({
+        "id_administrador": "ID de Administrador",
+        "nombre": "Nombre",
+        "apellidos": "Apellidos",
+        "email": "Email",
+        "hash_contrasena": "Hash de contraseña",
+        "hash_pin": "Hash de pin",
+        "imagen_perfil": "Imagen de perfil",
+        "sesion_activa": "Sesion activa",
+})
+
+@inmutable("db_path")
+class Database:
+    """Clase Gestora de Conexión a la base de datos"""
+
+    TABLA_ADMINISTRADORES = TABLA_ADMINISTRADORES
+    CAMPOS_TABLA_ADMINISTRADORES = CAMPOS_TABLA_ADMINISTRADORES
+
+    def __init__(self, db_path: Path | str | None = None) -> None:
+        """Inicializa la conexión a la base de datos"""
+        self.db_path = DEFAULT_DB_PATH if db_path is None else Path(db_path)
+
+    def abrir_conexion(self) -> sqlite3.Connection:
+        """Retorna el objeto Connection que representa la conexión de la base de datos"""
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        return sqlite3.connect(self.db_path)
+
+    def inicializar_tablas(self) -> None:
+        """Crea las tablas de la base de datos de no existir"""
+        with self.abrir_conexion() as conexion:
+            cursor = conexion.cursor()
+
+            cursor.execute(f'''
+                CREATE TABLE IF NOT EXISTS {self.TABLA_ADMINISTRADORES} (
+                    id_administrador TEXT PRIMARY KEY NOT NULL
+                        CHECK (length(trim(id_administrador)) > 0),
+                    nombre TEXT NOT NULL
+                        CHECK (length(trim(nombre)) > 0),
+                    apellidos TEXT NOT NULL
+                        CHECK (length(trim(apellidos)) > 0),
+                    email TEXT NOT NULL UNIQUE
+                        CHECK (length(trim(email)) > 0),
+                    hash_contrasena TEXT NOT NULL
+                        CHECK (length(trim(hash_contrasena)) > 0),
+                    hash_pin TEXT NOT NULL
+                        CHECK (length(trim(hash_pin)) > 0),
+                    imagen_perfil BLOB NOT NULL
+                        CHECK (length(imagen_perfil) > 0),
+                    sesion_activa INTEGER NOT NULL
+                        CHECK (sesion_activa in (0, 1))
+                ) STRICT
+            ''')
+
+            conexion.commit()
+
+if __name__ == "__main__":
+    db = Database()
+    db.inicializar_tablas()
+    print("Base de datos inicializada correctamente.")
