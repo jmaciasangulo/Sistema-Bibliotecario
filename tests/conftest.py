@@ -2,6 +2,7 @@
 
 import pytest
 from pathlib import Path
+from data.administrador_dao import AdministradorDAO
 from data.database import Database
 from models.administrador import Administrador
 
