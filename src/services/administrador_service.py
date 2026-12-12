@@ -231,3 +231,15 @@ class AdministradorService:
             return Estado422("El ID de administrador no puede estar vacío")
 
         return self.administrador_dao.actualizar_ses_admin(id_limpio, False)
+
+    def actualizar_email(self, id_administrador: str, nuevo_email: str) -> Respuesta:
+        """Actualiza el correo electrónico de un administrador"""
+        id_limpio = id_administrador.strip()
+        email_limpio = nuevo_email.strip().lower()
+
+        if not id_limpio:
+            return Estado422("El ID de administrador no puede estar vacío")
+        if not self._es_email_valido(email_limpio):
+            return Estado422("El formato del correo electrónico no es válido")
+
+        return self.administrador_dao.actualizar_email_admin(id_limpio, email_limpio)
