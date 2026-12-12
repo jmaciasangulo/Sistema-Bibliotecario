@@ -9,7 +9,15 @@ import bcrypt
 from core.decoradores import inmutable
 from data.administrador_dao import AdministradorDAO
 from models.administrador import Administrador
-from models.respuestas import Estado200, Estado404, Estado422, Estado500, Respuesta
+from models.respuestas import (
+    Estado200,
+    Estado204,
+    Estado401,
+    Estado404,
+    Estado422,
+    Estado500,
+    Respuesta,
+)
 
 DEFAULT_IMAGEN_PERFIL_PATH: Path = (
     Path(__file__).resolve().parents[2] / "assets" / "images" / "default_avatar.jpg"
@@ -164,3 +172,30 @@ class AdministradorService:
         )
 
         return self.administrador_dao.crear_admin(nuevo_administrador)
+
+    def iniciar_sesion_correo(self, email: str, contrasena: str) -> Respuesta:
+        """Autentica un administrador con correo y contraseña y activa su sesión"""
+        email_limpio = email.strip().lower()
+
+        if not email_limpio:
+            return Estado422("El correo electrónico no puede estar vacío")
+        if not contrasena or not contrasena.strip():
+            return Estado422("La contraseña no puede estar vacía")
+
+        respuesta_busqueda = self.administrador_dao.obtener_admin_por_email(email_limpio)
+        if isinstance(respuesta_busqueda, Estado404):
+            return Estado401("Correo o contraseña incorrectos")
+        if not isinstance(respuesta_busqueda, Estado200):
+            return respuesta_busqueda
+
+        admin: Administrador = respuesta_busqueda.otd
+        if not self._verificar_llave(contrasena, admin.hash_contrasena):
+            return Estado401("Correo o contraseña incorrectos")
+
+        respuesta_sesion = self.administrador_dao.actualizar_ses_admin(
+            admin.id_administrador, True
+        )
+        if not isinstance(respuesta_sesion, Estado204):
+            return respuesta_sesion
+
+        return self.administrador_dao.obtener_admin_por_id(admin.id_administrador)
