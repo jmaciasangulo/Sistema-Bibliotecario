@@ -222,3 +222,12 @@ class AdministradorService:
     def obtener_sesiones_activadas(self) -> Respuesta:
         """Obtiene los administradores con sesión activa"""
         return self.administrador_dao.obtener_sesiones_activas()
+
+    def cerrar_sesion(self, id_administrador: str) -> Respuesta:
+        """Cierra la sesión de un administrador"""
+        id_limpio = id_administrador.strip()
+
+        if not id_limpio:
+            return Estado422("El ID de administrador no puede estar vacío")
+
+        return self.administrador_dao.actualizar_ses_admin(id_limpio, False)
