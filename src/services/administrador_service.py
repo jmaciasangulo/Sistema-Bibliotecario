@@ -218,3 +218,7 @@ class AdministradorService:
             return Estado401("PIN incorrecto")
 
         return Estado200(admin)
+
+    def obtener_sesiones_activadas(self) -> Respuesta:
+        """Obtiene los administradores con sesión activa"""
+        return self.administrador_dao.obtener_sesiones_activas()
