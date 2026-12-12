@@ -58,6 +58,17 @@ class AdministradorService:
             bcrypt.gensalt(),
         ).decode("utf-8")
 
+    @staticmethod
+    def _verificar_llave(texto_plano: str, hash_guardado: str) -> bool:
+        """Verifica si un texto plano coincide con un hash bcrypt almacenado"""
+        try:
+            return bcrypt.checkpw(
+                texto_plano.encode("utf-8"),
+                hash_guardado.encode("utf-8"),
+            )
+        except ValueError:
+            return False
+
     def _generar_id_unico(self, nombre: str, apellidos: str) -> str:
         """Genera un ID único con formato AD_INICIALES_XXXX verificando en la BD"""
         iniciales = "".join(
