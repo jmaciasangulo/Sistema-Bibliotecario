@@ -19,11 +19,6 @@ from models.respuestas import (
 
 
 @pytest.fixture
-def administrador_dao(db_prueba):
-    return AdministradorDAO(db_prueba)
-
-
-@pytest.fixture
 def admin_secundario() -> Administrador:
     return Administrador(
         id_administrador="456",

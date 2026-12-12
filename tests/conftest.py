@@ -26,3 +26,7 @@ def admin_prueba() -> Administrador:
                          hash_pin="qwerty",
                          imagen_perfil=b"imagen_prueba",
                          sesion_activa= True)
+
+@pytest.fixture
+def administrador_dao(db_prueba):
+    return AdministradorDAO(db_prueba)
