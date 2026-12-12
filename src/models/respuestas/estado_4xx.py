@@ -26,6 +26,29 @@ class Estado400(Respuesta):
 
 
 @dataclass(frozen=True)
+class Estado401(Respuesta):
+    """ODT de respuesta. Estado 401. No autorizado, credenciales inválidas o faltantes"""
+
+    @property
+    def codigo_estado(self) -> int:
+        return 401
+
+    @property
+    def exito_peticion(self) -> bool:
+        return False
+
+    @property
+    def mensaje(self) -> str:
+        return "401 Unauthorized. No autorizado, credenciales inválidas o faltantes"
+
+    @property
+    def error(self) -> str:
+        return "Client"
+
+    detalle: str
+
+
+@dataclass(frozen=True)
 class Estado404(Respuesta):
     """ODT de respuesta. Estado 404. No se encontró el recurso"""
 

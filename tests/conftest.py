@@ -2,6 +2,7 @@
 
 import pytest
 from pathlib import Path
+from data.administrador_dao import AdministradorDAO
 from data.database import Database
 from models.administrador import Administrador
 
@@ -26,3 +27,7 @@ def admin_prueba() -> Administrador:
                          hash_pin="qwerty",
                          imagen_perfil=b"imagen_prueba",
                          sesion_activa= True)
+
+@pytest.fixture
+def administrador_dao(db_prueba):
+    return AdministradorDAO(db_prueba)
