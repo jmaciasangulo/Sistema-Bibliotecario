@@ -199,3 +199,22 @@ class AdministradorService:
             return respuesta_sesion
 
         return self.administrador_dao.obtener_admin_por_id(admin.id_administrador)
+
+    def desbloquear_con_pin(self, id_administrador: str, pin: str) -> Respuesta:
+        """Valida el PIN de un administrador para desbloquear su sesión"""
+        id_limpio = id_administrador.strip()
+
+        if not id_limpio:
+            return Estado422("El ID de administrador no puede estar vacío")
+        if not self._es_pin_valido(pin):
+            return Estado422("El PIN debe contener exactamente 4 dígitos numéricos")
+
+        respuesta_busqueda = self.administrador_dao.obtener_admin_por_id(id_limpio)
+        if not isinstance(respuesta_busqueda, Estado200):
+            return respuesta_busqueda
+
+        admin: Administrador = respuesta_busqueda.otd
+        if not self._verificar_llave(pin, admin.hash_pin):
+            return Estado401("PIN incorrecto")
+
+        return Estado200(admin)
