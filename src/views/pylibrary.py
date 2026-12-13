@@ -46,6 +46,7 @@ class PyLibrary(ctk.CTk):
         self._vista_actual = vista
         self._vista_actual.grid(row=0, column=0, sticky="nsew")
 
+
 if __name__ == "__main__":
     app = PyLibrary()
     app.mainloop()
