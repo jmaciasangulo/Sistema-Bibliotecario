@@ -33,3 +33,11 @@ COLOR_BORDE_SELECTOR = "#40574F"
 FUENTE_NORMAL = "Segoe UI"
 FUENTE_MEDIA = "Segoe UI Semibold"
 FUENTE_NEGRITA = "Segoe UI Semibold"
+
+# Dimensiones base de tarjetas y campos según el diseño en Figma
+ANCHO_CONTENIDO_TARJETA = 382
+RELLENO_TARJETA = 36
+RADIO_TARJETA = 12
+ALTO_CAMPO = 46
+RADIO_CAMPO = 8
+PADDING_X_CAMPO = 13
