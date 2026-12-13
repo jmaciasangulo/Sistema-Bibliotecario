@@ -13,7 +13,6 @@ class GestorTransiciones:
     """Coordina el cambio de vistas delegando la transición a una estrategia."""
 
     def __init__(self, estrategia: TransicionVista | None = None) -> None:
-        self._vista_actual: ctk.CTkFrame | None = None
         self._en_transicion: bool = False
         self.establecer_estrategia(
             TransicionSimple() if estrategia is None else estrategia
@@ -23,11 +22,6 @@ class GestorTransiciones:
     def estrategia(self) -> TransicionVista:
         """Retorna la estrategia de transición configurada por defecto."""
         return self._estrategia
-
-    @property
-    def vista_actual(self) -> ctk.CTkFrame | None:
-        """Retorna la vista activa actual."""
-        return self._vista_actual
 
     @property
     def en_transicion(self) -> bool:
@@ -48,12 +42,16 @@ class GestorTransiciones:
 
     def cambiar_vista(
         self,
-        nueva_vista: ctk.CTkFrame,
+        vista_origen: ctk.CTkFrame | None,
+        vista_destino: ctk.CTkFrame,
         estrategia: TransicionVista | None = None,
         al_finalizar: Callable[[], None] | None = None,
     ) -> bool:
-        """Ejecuta una transición hacia `nueva_vista` usando la estrategia activa."""
-        if self._en_transicion or nueva_vista is self._vista_actual:
+        """Ejecuta una transición de `vista_origen` a `vista_destino`."""
+        if vista_destino is None:
+            raise ValueError("vista_destino no puede ser None")
+
+        if self._en_transicion or vista_destino is vista_origen:
             return False
 
         if al_finalizar is not None and not callable(al_finalizar):
@@ -64,7 +62,7 @@ class GestorTransiciones:
             if estrategia is None
             else self._validar_estrategia(estrategia)
         )
-        vista_origen = self._vista_actual if self._vista_viva(self._vista_actual) else None
+        origen_valido = vista_origen if self._vista_viva(vista_origen) else None
 
         self._en_transicion = True
         finalizada = False
@@ -74,13 +72,12 @@ class GestorTransiciones:
             if finalizada:
                 return
             finalizada = True
-            self._vista_actual = nueva_vista
             self._en_transicion = False
             if al_finalizar is not None:
                 al_finalizar()
 
         try:
-            estrategia_activa.ejecutar(vista_origen, nueva_vista, al_terminar)
+            estrategia_activa.ejecutar(origen_valido, vista_destino, al_terminar)
         except Exception:
             if not finalizada:
                 self._en_transicion = False
