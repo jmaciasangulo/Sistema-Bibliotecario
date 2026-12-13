@@ -35,11 +35,10 @@ def _hex_a_rgb(color_hex: str) -> tuple[int, int, int]:
 def interpolar_color(color_inicio: str, color_fin: str, factor: float) -> str:
     """Interpola linealmente entre dos colores hexadecimales '#RRGGBB'."""
     t = max(0.0, min(1.0, factor))
-    r1, g1, b1 = _hex_a_rgb(color_inicio)
-    r2, g2, b2 = _hex_a_rgb(color_fin)
-    r = round(r1 + (r2 - r1) * t)
-    g = round(g1 + (g2 - g1) * t)
-    b = round(b1 + (b2 - b1) * t)
+    r, g, b = (
+        round(c1 + (c2 - c1) * t)
+        for c1, c2 in zip(_hex_a_rgb(color_inicio), _hex_a_rgb(color_fin))
+    )
     return f"#{r:02X}{g:02X}{b:02X}"
 
 
@@ -60,6 +59,8 @@ def _obtener_elementos_animables(
     textos_con_color: list[tuple[int, str]] = []
 
     for item_id in lienzo.find_all():
+        if "fondo" in lienzo.gettags(item_id):
+            continue
         if lienzo.type(item_id) == "image":
             bbox = lienzo.bbox(item_id)
             if (
@@ -75,10 +76,7 @@ def _obtener_elementos_animables(
             if color_actual.startswith("#") and len(color_actual) == 7:
                 textos_con_color.append((item_id, color_actual))
 
-    if not items_movibles:
-        return None
-
-    return lienzo, items_movibles, textos_con_color
+    return (lienzo, items_movibles, textos_con_color) if items_movibles else None
 
 
 class TransicionDesplazamientoArriba(TransicionVista):
@@ -109,18 +107,25 @@ class TransicionDesplazamientoArriba(TransicionVista):
             return
 
         elementos = _obtener_elementos_animables(vista_origen)
-        if elementos is not None:
-            lienzo, items_movibles, textos = elementos
-            self._animar_salida_lienzo(
-                lienzo,
-                items_movibles,
-                textos,
-                vista_origen,
-                vista_destino,
-                al_finalizar,
-            )
-        else:
+        if elementos is None:
             self._animar_salida_marco(vista_origen, vista_destino, al_finalizar)
+            return
+
+        lienzo, items_movibles, textos = elementos
+
+        def al_terminar_salida() -> None:
+            for item_id in items_movibles:
+                lienzo.itemconfigure(item_id, state="hidden")
+            self._mostrar_destino(vista_origen, vista_destino, al_finalizar)
+
+        self._animar_items(
+            lienzo,
+            items_movibles,
+            self.desplazamiento_salida,
+            self.duracion_salida_ms,
+            al_terminar_salida,
+            textos=textos,
+        )
 
     def _animar(
         self,
@@ -141,10 +146,8 @@ class TransicionDesplazamientoArriba(TransicionVista):
         def paso() -> None:
             if not widget.winfo_exists():
                 return
-
             t = min(1.0, (time.perf_counter() - inicio) / duracion_s)
             en_paso(t)
-
             if t < 1.0:
                 widget.after(self._intervalo_ms, paso)
             else:
@@ -152,40 +155,37 @@ class TransicionDesplazamientoArriba(TransicionVista):
 
         paso()
 
-    def _animar_salida_lienzo(
+    def _animar_items(
         self,
         lienzo: ctk.CTkCanvas,
-        items_movibles: list[int],
-        textos: list[tuple[int, str]],
-        vista_origen: ctk.CTkFrame,
-        vista_destino: ctk.CTkFrame,
-        al_finalizar: Callable[[], None],
+        items: list[int],
+        distancia: int,
+        duracion_ms: int,
+        al_terminar: Callable[[], None],
+        textos: list[tuple[int, str]] | tuple[()] = (),
     ) -> None:
+        """Desplaza ítems del lienzo hacia arriba y, opcionalmente, desvanece textos."""
         ultimo_dy = 0.0
 
         def en_paso(t: float) -> None:
             nonlocal ultimo_dy
-            nuevo_dy = -self.desplazamiento_salida * ease_out(t, 3)
+            nuevo_dy = -distancia * ease_out(t, 3)
             delta_y = nuevo_dy - ultimo_dy
             ultimo_dy = nuevo_dy
 
-            for item_id in items_movibles:
+            for item_id in items:
                 lienzo.move(item_id, 0, delta_y)
 
-            opacidad = max(0.0, 1.0 - ease_out(t, 2))
-            for item_id, color_base in textos:
-                if opacidad <= UMBRAL_OCULTAR_TEXTO:
-                    lienzo.itemconfigure(item_id, state="hidden")
-                else:
-                    color = interpolar_color(color_base, COLOR_FONDO, 1.0 - opacidad)
-                    lienzo.itemconfigure(item_id, fill=color)
+            if textos:
+                opacidad = max(0.0, 1.0 - ease_out(t, 2))
+                for item_id, color_base in textos:
+                    if opacidad <= UMBRAL_OCULTAR_TEXTO:
+                        lienzo.itemconfigure(item_id, state="hidden")
+                    else:
+                        color = interpolar_color(color_base, COLOR_FONDO, 1.0 - opacidad)
+                        lienzo.itemconfigure(item_id, fill=color)
 
-        def al_terminar_salida() -> None:
-            for item_id in items_movibles:
-                lienzo.itemconfigure(item_id, state="hidden")
-            self._mostrar_destino(vista_origen, vista_destino, al_finalizar)
-
-        self._animar(lienzo, self.duracion_salida_ms, en_paso, al_terminar_salida)
+        self._animar(lienzo, duracion_ms, en_paso, al_terminar)
 
     def _animar_salida_marco(
         self,
@@ -220,8 +220,7 @@ class TransicionDesplazamientoArriba(TransicionVista):
         if not vista_destino.winfo_exists():
             return
 
-        # Montar el destino detrás del origen y procesar su layout inicial
-        # para evitar parpadeos del fondo compartido.
+        # Montar el destino detrás del origen para evitar parpadeos del fondo compartido.
         vista_destino.grid(row=0, column=0, sticky="nsew")
         if vista_origen is not None and vista_origen.winfo_exists():
             vista_origen.lift()
@@ -231,32 +230,28 @@ class TransicionDesplazamientoArriba(TransicionVista):
             return
 
         elementos_entrada = _obtener_elementos_animables(vista_destino)
-        if (
+        animar_entrada = (
             elementos_entrada is not None
             and self.duracion_entrada_ms > 0
             and self.desplazamiento_entrada > 0
-        ):
+        )
+
+        if animar_entrada:
             lienzo, items_movibles, _ = elementos_entrada
             for item_id in items_movibles:
                 lienzo.move(item_id, 0, self.desplazamiento_entrada)
 
-            vista_destino.lift()
-            if vista_origen is not None and vista_origen.winfo_exists():
-                vista_origen.destroy()
+        vista_destino.lift()
+        if vista_origen is not None and vista_origen.winfo_exists():
+            vista_origen.destroy()
 
-            desplazamiento_restante = float(self.desplazamiento_entrada)
-
-            def en_paso(t: float) -> None:
-                nonlocal desplazamiento_restante
-                nuevo_restante = self.desplazamiento_entrada * (1.0 - ease_out(t, 3))
-                delta_y = nuevo_restante - desplazamiento_restante
-                desplazamiento_restante = nuevo_restante
-                for item_id in items_movibles:
-                    lienzo.move(item_id, 0, delta_y)
-
-            self._animar(lienzo, self.duracion_entrada_ms, en_paso, al_finalizar)
+        if animar_entrada:
+            self._animar_items(
+                lienzo,
+                items_movibles,
+                self.desplazamiento_entrada,
+                self.duracion_entrada_ms,
+                al_finalizar,
+            )
         else:
-            vista_destino.lift()
-            if vista_origen is not None and vista_origen.winfo_exists():
-                vista_origen.destroy()
             al_finalizar()
