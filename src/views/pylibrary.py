@@ -2,6 +2,8 @@
 
 import customtkinter as ctk
 
+from src.views.estilos import COLOR_FONDO
+
 
 class PyLibrary(ctk.CTk):
     """Ventana raíz del sistema bibliotecario PyLibrary."""
@@ -10,31 +12,24 @@ class PyLibrary(ctk.CTk):
     ALTO_INICIAL: int = 720
     ANCHO_MINIMO: int = 1024
     ALTO_MINIMO: int = 640
-    COLOR_FONDO: str = "#172D2B"
+    COLOR_FONDO: str = COLOR_FONDO
 
     def __init__(self) -> None:
-        super().__init__()
-
+        super().__init__(fg_color=self.COLOR_FONDO)
         self._vista_actual: ctk.CTkFrame | None = None
 
         self._set_appearance_mode("light")
         self._configurar_ventana()
-        self._configurar_layout()
 
     def _configurar_ventana(self) -> None:
-        """Configura título, dimensiones mínimas y posición centrada en pantalla."""
+        """Configura título, dimensiones, posición centrada y cuadrícula principal."""
         self.title("PyLibrary.")
         self.minsize(self.ANCHO_MINIMO, self.ALTO_MINIMO)
 
-        ancho_pantalla = self.winfo_screenwidth()
-        alto_pantalla = self.winfo_screenheight()
-        pos_x = max(0, (ancho_pantalla - self.ANCHO_INICIAL) // 2)
-        pos_y = max(0, (alto_pantalla - self.ALTO_INICIAL) // 2)
-
+        pos_x = max(0, (self.winfo_screenwidth() - self.ANCHO_INICIAL) // 2)
+        pos_y = max(0, (self.winfo_screenheight() - self.ALTO_INICIAL) // 2)
         self.geometry(f"{self.ANCHO_INICIAL}x{self.ALTO_INICIAL}+{pos_x}+{pos_y}")
 
-    def _configurar_layout(self) -> None:
-        """Configura la cuadrícula principal para que las vistas ocupen toda la ventana."""
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
 
