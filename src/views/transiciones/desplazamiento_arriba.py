@@ -10,6 +10,7 @@ import customtkinter as ctk
 
 from src.views.estilos import COLOR_FONDO
 from src.views.transiciones.transicion_vista import TransicionVista
+from src.views.vistas.vista_base import VistaBase
 
 FPS_POR_DEFECTO = 60
 DURACION_SALIDA_MS = 340
@@ -254,7 +255,10 @@ class TransicionDesplazamientoArriba(TransicionVista):
             assert vista_origen is not None
             vista_origen.lift()
 
-        vista_destino.update()
+        if isinstance(vista_destino, VistaBase):
+            vista_destino.renderizar()
+        else:
+            vista_destino.update_idletasks()
         if not _widget_vivo(vista_destino):
             _destruir_seguro(vista_origen)
             al_finalizar()
