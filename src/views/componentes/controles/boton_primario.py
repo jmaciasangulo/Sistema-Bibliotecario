@@ -1,4 +1,4 @@
-"""Controles reutilizables estilizados para los formularios de PyLibrary."""
+"""Botón primario estilizado para las tarjetas de PyLibrary."""
 
 from __future__ import annotations
 
