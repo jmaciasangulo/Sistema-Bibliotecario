@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
-from pathlib import Path
 from typing import Callable
 
 import customtkinter as ctk
-from PIL import Image, ImageDraw, ImageTk
+from PIL import ImageTk
 
 from src.views.estilos import (
     ALTO_CAMPO,
@@ -24,48 +22,8 @@ from src.views.estilos import (
     FUENTE_NORMAL,
     PADDING_X_CAMPO,
     RADIO_CAMPO,
-    RUTA_WALLPAPER,
 )
-
-
-@lru_cache(maxsize=8)
-def cargar_imagen(ruta: Path, modo: str = "RGBA") -> Image.Image:
-    """Carga y cachea una imagen desde disco en el modo indicado."""
-    with Image.open(ruta) as img:
-        return img.convert(modo)
-
-
-def ajustar_fondo(ancho: int, alto: int) -> Image.Image:
-    """Recorta y escala el wallpaper para cubrir (ancho, alto) sin deformarlo."""
-    wallpaper = cargar_imagen(RUTA_WALLPAPER, "RGB")
-    origen_w, origen_h = wallpaper.size
-    escala = max(ancho / origen_w, alto / origen_h)
-    nuevo = (max(ancho, round(origen_w * escala)), max(alto, round(origen_h * escala)))
-    foto = wallpaper.resize(nuevo, Image.Resampling.BILINEAR)
-    izq = (nuevo[0] - ancho) // 2
-    sup = (nuevo[1] - alto) // 2
-    return foto.crop((izq, sup, izq + ancho, sup + alto))
-
-
-def renderizar_superficie(
-    ancho: int,
-    alto: int,
-    radio: int,
-    grosor_borde: int,
-    relleno: str,
-    borde: str,
-) -> Image.Image:
-    """Genera una superficie redondeada suavizada mediante supermuestreo 4x."""
-    factor = 4
-    img = Image.new("RGBA", (ancho * factor, alto * factor), (0, 0, 0, 0))
-    ImageDraw.Draw(img).rounded_rectangle(
-        (0, 0, ancho * factor - 1, alto * factor - 1),
-        radius=radio * factor,
-        fill=relleno,
-        outline=borde,
-        width=grosor_borde * factor,
-    )
-    return img.resize((ancho, alto), Image.Resampling.LANCZOS)
+from src.views.utilidades_imagen import ajustar_fondo, renderizar_superficie
 
 
 class VistaBase(ctk.CTkFrame):
