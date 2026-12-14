@@ -331,5 +331,5 @@ class PantallaDesbloqueo(VistaBase):
     # ------------------------------------------------------------------ dibujo
     def _redibujar_contenido(self, ancho: int, alto: int) -> None:
         self._panel_tarjeta.actualizar(ancho / 2, alto / 2)
-        margen = round(MARGEN_SELECTOR * self._get_widget_scaling())
+        margen = round(MARGEN_SELECTOR * self.obtener_escala_widget())
         self._panel_selector.actualizar(margen, alto - margen)

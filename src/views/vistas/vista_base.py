@@ -151,7 +151,7 @@ class PanelLienzo:
     def actualizar(self, x: float, y: float) -> None:
         """Recalcula el tamaño de la superficie si cambió y actualiza sus coordenadas."""
         self.marco.update_idletasks()
-        escala = self._vista._get_widget_scaling()
+        escala = self._vista.obtener_escala_widget()
         relleno_px = round(self._relleno * escala)
         borde_px = max(1, round(escala))
         extra = relleno_px + borde_px
