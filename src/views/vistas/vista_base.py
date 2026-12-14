@@ -41,6 +41,16 @@ class VistaBase(ctk.CTkFrame):
 
         self._lienzo.bind("<Configure>", self._al_cambiar_tamano)
 
+    @property
+    def lienzo(self) -> ctk.CTkCanvas:
+        """Retorna el lienzo principal de la vista."""
+        return self._lienzo
+
+    @property
+    def tamano_dibujado(self) -> tuple[int, int]:
+        """Retorna las últimas dimensiones `(ancho, alto)` renderizadas."""
+        return self._tamano_dibujado
+
     def _al_cambiar_tamano(self, evento) -> None:
         if (evento.width, evento.height) == self._tamano_dibujado:
             return
