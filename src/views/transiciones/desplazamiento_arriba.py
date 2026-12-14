@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import tkinter
 from typing import Callable
 
 import customtkinter as ctk
@@ -79,6 +80,21 @@ def _obtener_elementos_animables(
     return (lienzo, items_movibles, textos_con_color) if items_movibles else None
 
 
+def _widget_vivo(widget: ctk.CTkBaseClass | ctk.CTkCanvas | None) -> bool:
+    if widget is None:
+        return False
+    try:
+        return bool(widget.winfo_exists())
+    except tkinter.TclError:
+        return False
+
+
+def _destruir_seguro(vista: ctk.CTkFrame | None) -> None:
+    if _widget_vivo(vista):
+        assert vista is not None
+        vista.destroy()
+
+
 class TransicionDesplazamientoArriba(TransicionVista):
     """Desplaza hacia arriba y desvanece la vista origen para dar paso al destino."""
 
@@ -102,10 +118,11 @@ class TransicionDesplazamientoArriba(TransicionVista):
         vista_destino: ctk.CTkFrame,
         al_finalizar: Callable[[], None],
     ) -> None:
-        if vista_origen is None or not vista_origen.winfo_exists():
+        if not _widget_vivo(vista_origen):
             self._mostrar_destino(None, vista_destino, al_finalizar)
             return
 
+        assert vista_origen is not None
         elementos = _obtener_elementos_animables(vista_origen)
         if elementos is None:
             self._animar_salida_marco(vista_origen, vista_destino, al_finalizar)
@@ -135,6 +152,10 @@ class TransicionDesplazamientoArriba(TransicionVista):
         al_terminar: Callable[[], None],
     ) -> None:
         """Ejecuta un bucle de animación basado en reloj usando `widget.after`."""
+        if not _widget_vivo(widget):
+            al_terminar()
+            return
+
         if duracion_ms <= 0:
             en_paso(1.0)
             al_terminar()
@@ -142,14 +163,19 @@ class TransicionDesplazamientoArriba(TransicionVista):
 
         inicio = time.perf_counter()
         duracion_s = duracion_ms / 1000.0
+        planificador = widget.winfo_toplevel()
 
         def paso() -> None:
-            if not widget.winfo_exists():
+            if not _widget_vivo(widget):
+                al_terminar()
                 return
             t = min(1.0, (time.perf_counter() - inicio) / duracion_s)
             en_paso(t)
             if t < 1.0:
-                widget.after(self._intervalo_ms, paso)
+                if _widget_vivo(planificador):
+                    planificador.after(self._intervalo_ms, paso)
+                else:
+                    al_terminar()
             else:
                 al_terminar()
 
@@ -178,12 +204,13 @@ class TransicionDesplazamientoArriba(TransicionVista):
 
             if textos:
                 opacidad = max(0.0, 1.0 - ease_out(t, 2))
-                for item_id, color_base in textos:
-                    if opacidad <= UMBRAL_OCULTAR_TEXTO:
+                if opacidad <= UMBRAL_OCULTAR_TEXTO:
+                    for item_id, _ in textos:
                         lienzo.itemconfigure(item_id, state="hidden")
-                    else:
+                else:
+                    for item_id, color_base in textos:
                         color = interpolar_color(color_base, COLOR_FONDO, 1.0 - opacidad)
-                        lienzo.itemconfigure(item_id, fill=color)
+                        lienzo.itemconfigure(item_id, fill=color, state="normal")
 
         self._animar(lienzo, duracion_ms, en_paso, al_terminar)
 
@@ -200,8 +227,7 @@ class TransicionDesplazamientoArriba(TransicionVista):
         vista_origen.lift()
 
         def al_terminar_salida() -> None:
-            if vista_origen.winfo_exists():
-                vista_origen.destroy()
+            _destruir_seguro(vista_origen)
             al_finalizar()
 
         self._animar(
@@ -217,16 +243,21 @@ class TransicionDesplazamientoArriba(TransicionVista):
         vista_destino: ctk.CTkFrame,
         al_finalizar: Callable[[], None],
     ) -> None:
-        if not vista_destino.winfo_exists():
+        if not _widget_vivo(vista_destino):
+            _destruir_seguro(vista_origen)
+            al_finalizar()
             return
 
         # Montar el destino detrás del origen para evitar parpadeos del fondo compartido.
         vista_destino.grid(row=0, column=0, sticky="nsew")
-        if vista_origen is not None and vista_origen.winfo_exists():
+        if _widget_vivo(vista_origen):
+            assert vista_origen is not None
             vista_origen.lift()
 
         vista_destino.update()
-        if not vista_destino.winfo_exists():
+        if not _widget_vivo(vista_destino):
+            _destruir_seguro(vista_origen)
+            al_finalizar()
             return
 
         elementos_entrada = _obtener_elementos_animables(vista_destino)
@@ -242,8 +273,7 @@ class TransicionDesplazamientoArriba(TransicionVista):
                 lienzo.move(item_id, 0, self.desplazamiento_entrada)
 
         vista_destino.lift()
-        if vista_origen is not None and vista_origen.winfo_exists():
-            vista_origen.destroy()
+        _destruir_seguro(vista_origen)
 
         if animar_entrada:
             self._animar_items(
