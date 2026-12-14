@@ -22,10 +22,10 @@ class PyLibrary(ctk.CTk):
     COLOR_FONDO: str = COLOR_FONDO
 
     def __init__(self) -> None:
+        ctk.set_appearance_mode("light")
         super().__init__(fg_color=self.COLOR_FONDO)
         self._vista_actual: ctk.CTkFrame | None = None
 
-        self._set_appearance_mode("light")
         self._configurar_ventana()
 
     def _configurar_ventana(self) -> None:
