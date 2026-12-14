@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable
+import tkinter
+from typing import Callable
 
 import customtkinter as ctk
 
@@ -70,14 +71,11 @@ class GestorTransiciones:
         return True
 
     @staticmethod
-    def _vista_viva(vista: Any) -> bool:
+    def _vista_viva(vista: ctk.CTkFrame | None) -> bool:
         """Comprueba si la instancia de vista sigue existiendo."""
         if vista is None:
             return False
-        winfo_exists = getattr(vista, "winfo_exists", None)
-        if not callable(winfo_exists):
-            return True
         try:
-            return bool(winfo_exists())
-        except Exception:
+            return bool(vista.winfo_exists())
+        except tkinter.TclError:
             return False
