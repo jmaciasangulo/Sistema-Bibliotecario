@@ -2,16 +2,23 @@
 
 import customtkinter as ctk
 
-from src.views.estilos import COLOR_FONDO
+from src.views.estilos import (
+    ALTO_VENTANA_INICIAL,
+    ALTO_VENTANA_MINIMO,
+    ANCHO_VENTANA_INICIAL,
+    ANCHO_VENTANA_MINIMO,
+    COLOR_FONDO,
+    TITULO_APLICACION,
+)
 
 
 class PyLibrary(ctk.CTk):
     """Ventana raíz del sistema bibliotecario PyLibrary."""
 
-    ANCHO_INICIAL: int = 1280
-    ALTO_INICIAL: int = 720
-    ANCHO_MINIMO: int = 1024
-    ALTO_MINIMO: int = 640
+    ANCHO_INICIAL: int = ANCHO_VENTANA_INICIAL
+    ALTO_INICIAL: int = ALTO_VENTANA_INICIAL
+    ANCHO_MINIMO: int = ANCHO_VENTANA_MINIMO
+    ALTO_MINIMO: int = ALTO_VENTANA_MINIMO
     COLOR_FONDO: str = COLOR_FONDO
 
     def __init__(self) -> None:
@@ -23,7 +30,7 @@ class PyLibrary(ctk.CTk):
 
     def _configurar_ventana(self) -> None:
         """Configura título, dimensiones, posición centrada y cuadrícula principal."""
-        self.title("PyLibrary.")
+        self.title(TITULO_APLICACION)
         self.minsize(self.ANCHO_MINIMO, self.ALTO_MINIMO)
 
         pos_x = max(0, (self.winfo_screenwidth() - self.ANCHO_INICIAL) // 2)
