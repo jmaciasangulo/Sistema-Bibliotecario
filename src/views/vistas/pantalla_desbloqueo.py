@@ -26,13 +26,10 @@ from src.views.estilos import (
     RELLENO_TARJETA,
     RUTA_AVATAR_DEFECTO,
 )
+from src.views.componentes.controles import BotonPrimario, CampoTexto
 from src.views.componentes.panel_lienzo import PanelLienzo
 from src.views.utilidades_imagen import cargar_imagen
-from src.views.vistas.vista_base import (
-    VistaBase,
-    crear_boton_primario,
-    crear_campo,
-)
+from src.views.vistas.vista_base import VistaBase
 
 # Dimensiones específicas de la pantalla de desbloqueo.
 TAMANO_AVATAR_TARJETA = 112
@@ -170,12 +167,12 @@ class PantallaDesbloqueo(VistaBase):
         )
         self._etiqueta_nombre.pack(fill="x", pady=(0, 24))
 
-        self._campo_pin = crear_campo(
+        self._campo_pin = CampoTexto(
             self._contenedor_tarjeta, "PIN de 4 dígitos", oculto=True
         )
         self._campo_pin.pack(fill="x", pady=(0, 12))
 
-        self._boton_acceder = crear_boton_primario(
+        self._boton_acceder = BotonPrimario(
             self._contenedor_tarjeta, "Acceder", self._al_acceder
         )
         self._boton_acceder.pack(fill="x")

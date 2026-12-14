@@ -1,35 +1,18 @@
-"""Componentes compartidos para las vistas basadas en lienzo de PyLibrary."""
+"""Vista base con lienzo responsivo y soporte de animación para PyLibrary."""
 
 from __future__ import annotations
-
-from typing import Callable
 
 import customtkinter as ctk
 from PIL import ImageTk
 
-from src.views.estilos import (
-    ALTO_CAMPO,
-    ANCHO_CONTENIDO_TARJETA,
-    COLOR_BLANCO,
-    COLOR_BORDE_CAMPO,
-    COLOR_BOTON_PRIMARIO,
-    COLOR_BOTON_PRIMARIO_HOVER,
-    COLOR_FONDO,
-    COLOR_TARJETA,
-    COLOR_TEXTO_OSCURO,
-    COLOR_TEXTO_SECUNDARIO,
-    FUENTE_NEGRITA,
-    FUENTE_NORMAL,
-    PADDING_X_CAMPO,
-    RADIO_CAMPO,
-)
+from src.views.estilos import COLOR_FONDO
 from src.views.utilidades_imagen import ajustar_fondo
 
 RETARDO_REDIBUJO_MS = 60
 
 
 class VistaBase(ctk.CTkFrame):
-    """Vista base con fondo de pantalla responsivo dibujado en un CTkCanvas."""
+    """Vista base con fondo de pantalla responsivo dibujado en un `CTkCanvas`."""
 
     def __init__(self, master) -> None:
         super().__init__(master, fg_color=COLOR_FONDO, corner_radius=0)
@@ -111,65 +94,3 @@ class VistaBase(ctk.CTkFrame):
             self.after_cancel(self._id_redibujo)
             self._id_redibujo = None
         super().destroy()
-
-
-def crear_campo(
-    master: ctk.CTkFrame,
-    placeholder: str,
-    *,
-    oculto: bool = False,
-    ancho: int = ANCHO_CONTENIDO_TARJETA,
-) -> ctk.CTkEntry:
-    """Crea un campo de texto estilizado con cambio de borde al recibir foco."""
-    campo = ctk.CTkEntry(
-        master,
-        width=ancho,
-        height=ALTO_CAMPO,
-        corner_radius=RADIO_CAMPO,
-        border_width=1,
-        border_color=COLOR_BORDE_CAMPO,
-        fg_color=COLOR_BLANCO,
-        bg_color=COLOR_TARJETA,
-        text_color=COLOR_TEXTO_OSCURO,
-        placeholder_text=placeholder,
-        placeholder_text_color=COLOR_TEXTO_SECUNDARIO,
-        font=ctk.CTkFont(family=FUENTE_NORMAL, size=13),
-        show="•" if oculto else "",
-    )
-    escala = master._get_widget_scaling()
-    campo._entry.grid_configure(padx=round(PADDING_X_CAMPO * escala))
-    campo._entry.bind(
-        "<FocusIn>",
-        lambda _e, c=campo: c.configure(border_color=COLOR_BOTON_PRIMARIO),
-        add="+",
-    )
-    campo._entry.bind(
-        "<FocusOut>",
-        lambda _e, c=campo: c.configure(border_color=COLOR_BORDE_CAMPO),
-        add="+",
-    )
-    return campo
-
-
-def crear_boton_primario(
-    master: ctk.CTkFrame,
-    texto: str,
-    comando: Callable[[], None],
-    *,
-    ancho: int = ANCHO_CONTENIDO_TARJETA,
-) -> ctk.CTkButton:
-    """Crea el botón primario estándar de las tarjetas de acceso."""
-    return ctk.CTkButton(
-        master,
-        text=texto,
-        width=ancho,
-        height=ALTO_CAMPO,
-        corner_radius=RADIO_CAMPO,
-        fg_color=COLOR_BOTON_PRIMARIO,
-        hover_color=COLOR_BOTON_PRIMARIO_HOVER,
-        bg_color=COLOR_TARJETA,
-        text_color=COLOR_BLANCO,
-        font=ctk.CTkFont(family=FUENTE_NEGRITA, size=14),
-        cursor="hand2",
-        command=comando,
-    )

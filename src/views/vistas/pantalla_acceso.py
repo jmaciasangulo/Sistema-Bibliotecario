@@ -17,12 +17,9 @@ from src.views.estilos import (
     RADIO_TARJETA,
     RELLENO_TARJETA,
 )
+from src.views.componentes.controles import BotonPrimario, CampoTexto
 from src.views.componentes.panel_lienzo import PanelLienzo
-from src.views.vistas.vista_base import (
-    VistaBase,
-    crear_boton_primario,
-    crear_campo,
-)
+from src.views.vistas.vista_base import VistaBase
 
 
 class PantallaAcceso(VistaBase):
@@ -98,7 +95,7 @@ class PantallaAcceso(VistaBase):
             wraplength=ANCHO_CONTENIDO_TARJETA,
         )
 
-        self._boton_iniciar = crear_boton_primario(
+        self._boton_iniciar = BotonPrimario(
             self._contenedor, "Iniciar sesión", self._enviar
         )
         self._boton_iniciar.pack(fill="x")
@@ -121,7 +118,7 @@ class PantallaAcceso(VistaBase):
             anchor="w",
         ).pack(fill="x", pady=(0, 7))
 
-        campo = crear_campo(self._contenedor, placeholder, oculto=oculto)
+        campo = CampoTexto(self._contenedor, placeholder, oculto=oculto)
         campo._entry.bind("<KeyRelease>", self._al_escribir, add="+")
         campo.pack(fill="x", pady=(0, pady_inferior))
         return campo
