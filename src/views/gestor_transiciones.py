@@ -29,10 +29,6 @@ class GestorTransiciones:
         """Indica si hay una transición en curso."""
         return self._en_transicion
 
-    def establecer_estrategia(self, estrategia: TransicionVista) -> None:
-        """Define o reemplaza la estrategia de transición por defecto."""
-        self._estrategia = estrategia
-
     def cambiar_vista(
         self,
         vista_origen: ctk.CTkFrame | None,
