@@ -24,8 +24,6 @@ class PyLibrary(ctk.CTk):
     def __init__(self) -> None:
         ctk.set_appearance_mode("light")
         super().__init__(fg_color=self.COLOR_FONDO)
-        self._vista_actual: ctk.CTkFrame | None = None
-
         self._configurar_ventana()
 
     def _configurar_ventana(self) -> None:
@@ -39,14 +37,6 @@ class PyLibrary(ctk.CTk):
 
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
-
-    def mostrar_vista(self, vista: ctk.CTkFrame) -> None:
-        """Reemplaza la vista actual por una nueva vista de tipo CTkFrame."""
-        if self._vista_actual is not None:
-            self._vista_actual.destroy()
-
-        self._vista_actual = vista
-        self._vista_actual.grid(row=0, column=0, sticky="nsew")
 
 
 if __name__ == "__main__":
