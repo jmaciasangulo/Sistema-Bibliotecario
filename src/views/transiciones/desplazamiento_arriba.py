@@ -44,43 +44,6 @@ def interpolar_color(color_inicio: str, color_fin: str, factor: float) -> str:
     return f"#{r:02X}{g:02X}{b:02X}"
 
 
-def _obtener_elementos_animables(
-    vista: ctk.CTkFrame,
-) -> tuple[ctk.CTkCanvas, list[int], list[tuple[int, str]]] | None:
-    """Obtiene el lienzo, ítems movibles y textos animables excluyendo el fondo."""
-    lienzo = next(
-        (hijo for hijo in vista.winfo_children() if isinstance(hijo, ctk.CTkCanvas)),
-        None,
-    )
-    if lienzo is None:
-        return None
-
-    ancho = max(1, lienzo.winfo_width())
-    alto = max(1, lienzo.winfo_height())
-    items_movibles: list[int] = []
-    textos_con_color: list[tuple[int, str]] = []
-
-    for item_id in lienzo.find_all():
-        if "fondo" in lienzo.gettags(item_id):
-            continue
-        if lienzo.type(item_id) == "image":
-            bbox = lienzo.bbox(item_id)
-            if (
-                bbox is not None
-                and (bbox[2] - bbox[0]) >= ancho * 0.9
-                and (bbox[3] - bbox[1]) >= alto * 0.9
-            ):
-                continue
-
-        items_movibles.append(item_id)
-        if lienzo.type(item_id) == "text":
-            color_actual = str(lienzo.itemcget(item_id, "fill"))
-            if color_actual.startswith("#") and len(color_actual) == 7:
-                textos_con_color.append((item_id, color_actual))
-
-    return (lienzo, items_movibles, textos_con_color) if items_movibles else None
-
-
 def _widget_vivo(widget: ctk.CTkBaseClass | ctk.CTkCanvas | None) -> bool:
     if widget is None:
         return False
@@ -113,6 +76,27 @@ class TransicionDesplazamientoArriba(TransicionVista):
         self.desplazamiento_entrada = desplazamiento_entrada
         self._intervalo_ms = max(8, round(1000 / max(1, fps)))
 
+    @staticmethod
+    def _obtener_items_animables(lienzo: ctk.CTkCanvas) -> list[int]:
+        """Retorna los IDs de los elementos del lienzo excluyendo el fondo."""
+        return [
+            item_id
+            for item_id in lienzo.find_all()
+            if "fondo" not in lienzo.gettags(item_id)
+        ]
+
+    @staticmethod
+    def _obtener_textos_animables(lienzo: ctk.CTkCanvas) -> list[tuple[int, str]]:
+        """Retorna `(item_id, color_hex)` de los textos animables con color hexadecimal."""
+        textos: list[tuple[int, str]] = []
+        for item_id in TransicionDesplazamientoArriba._obtener_items_animables(lienzo):
+            if lienzo.type(item_id) != "text":
+                continue
+            color_actual = str(lienzo.itemcget(item_id, "fill"))
+            if color_actual.startswith("#") and len(color_actual) == 7:
+                textos.append((item_id, color_actual))
+        return textos
+
     def ejecutar(
         self,
         vista_origen: ctk.CTkFrame | None,
@@ -123,27 +107,29 @@ class TransicionDesplazamientoArriba(TransicionVista):
             self._mostrar_destino(None, vista_destino, al_finalizar)
             return
 
+        if isinstance(vista_origen, VistaBase):
+            items_movibles = self._obtener_items_animables(vista_origen.lienzo)
+            if items_movibles:
+                lienzo = vista_origen.lienzo
+                textos = self._obtener_textos_animables(lienzo)
+
+                def al_terminar_salida() -> None:
+                    for item_id in items_movibles:
+                        lienzo.itemconfigure(item_id, state="hidden")
+                    self._mostrar_destino(vista_origen, vista_destino, al_finalizar)
+
+                self._animar_items(
+                    lienzo,
+                    items_movibles,
+                    self.desplazamiento_salida,
+                    self.duracion_salida_ms,
+                    al_terminar_salida,
+                    textos=textos,
+                )
+                return
+
         assert vista_origen is not None
-        elementos = _obtener_elementos_animables(vista_origen)
-        if elementos is None:
-            self._animar_salida_marco(vista_origen, vista_destino, al_finalizar)
-            return
-
-        lienzo, items_movibles, textos = elementos
-
-        def al_terminar_salida() -> None:
-            for item_id in items_movibles:
-                lienzo.itemconfigure(item_id, state="hidden")
-            self._mostrar_destino(vista_origen, vista_destino, al_finalizar)
-
-        self._animar_items(
-            lienzo,
-            items_movibles,
-            self.desplazamiento_salida,
-            self.duracion_salida_ms,
-            al_terminar_salida,
-            textos=textos,
-        )
+        self._animar_salida_marco(vista_origen, vista_destino, al_finalizar)
 
     def _animar(
         self,
@@ -264,25 +250,24 @@ class TransicionDesplazamientoArriba(TransicionVista):
             al_finalizar()
             return
 
-        elementos_entrada = _obtener_elementos_animables(vista_destino)
-        animar_entrada = (
-            elementos_entrada is not None
+        items_entrada: list[int] = []
+        if (
+            isinstance(vista_destino, VistaBase)
             and self.duracion_entrada_ms > 0
             and self.desplazamiento_entrada > 0
-        )
-
-        if animar_entrada:
-            lienzo, items_movibles, _ = elementos_entrada
-            for item_id in items_movibles:
-                lienzo.move(item_id, 0, self.desplazamiento_entrada)
+        ):
+            items_entrada = self._obtener_items_animables(vista_destino.lienzo)
+            if items_entrada:
+                for item_id in items_entrada:
+                    vista_destino.lienzo.move(item_id, 0, self.desplazamiento_entrada)
 
         vista_destino.lift()
         _destruir_seguro(vista_origen)
 
-        if animar_entrada:
+        if isinstance(vista_destino, VistaBase) and items_entrada:
             self._animar_items(
-                lienzo,
-                items_movibles,
+                vista_destino.lienzo,
+                items_entrada,
                 self.desplazamiento_entrada,
                 self.duracion_entrada_ms,
                 al_finalizar,
