@@ -37,8 +37,3 @@ class PyLibrary(ctk.CTk):
 
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
-
-
-if __name__ == "__main__":
-    app = PyLibrary()
-    app.mainloop()
