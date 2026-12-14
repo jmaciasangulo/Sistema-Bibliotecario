@@ -26,8 +26,7 @@ from src.views.estilos import (
     RELLENO_TARJETA,
     RUTA_AVATAR_DEFECTO,
 )
-from src.views.componentes.controles import BotonPrimario, CampoTexto
-from src.views.componentes.panel_lienzo import PanelLienzo
+from src.views.componentes import BotonPrimario, CampoTexto, PanelLienzo
 from src.views.utilidades_imagen import cargar_imagen
 from src.views.vistas.vista_base import VistaBase
 

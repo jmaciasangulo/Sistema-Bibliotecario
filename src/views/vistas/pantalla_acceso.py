@@ -17,8 +17,7 @@ from src.views.estilos import (
     RADIO_TARJETA,
     RELLENO_TARJETA,
 )
-from src.views.componentes.controles import BotonPrimario, CampoTexto
-from src.views.componentes.panel_lienzo import PanelLienzo
+from src.views.componentes import BotonPrimario, CampoTexto, PanelLienzo
 from src.views.vistas.vista_base import VistaBase
 
 
