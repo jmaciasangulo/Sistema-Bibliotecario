@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tkinter
 from typing import Callable
 
 import customtkinter as ctk
@@ -22,7 +23,11 @@ class TransicionSimple(TransicionVista):
         vista_destino.lift()
         vista_destino.update_idletasks()
 
-        if vista_origen is not None and vista_origen.winfo_exists():
-            vista_origen.destroy()
+        if vista_origen is not None:
+            try:
+                if vista_origen.winfo_exists():
+                    vista_origen.destroy()
+            except tkinter.TclError:
+                pass
 
         al_finalizar()
