@@ -17,8 +17,8 @@ from src.views.estilos import (
     RADIO_TARJETA,
     RELLENO_TARJETA,
 )
+from src.views.componentes.panel_lienzo import PanelLienzo
 from src.views.vistas.vista_base import (
-    PanelLienzo,
     VistaBase,
     crear_boton_primario,
     crear_campo,
