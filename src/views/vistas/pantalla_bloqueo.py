@@ -14,7 +14,7 @@ from src.views.estilos import (
     RUTA_ICONO_LIBRO,
     RUTA_INSTRUCCION,
 )
-from src.views.vistas.base import VistaBase, cargar_imagen
+from src.views.vistas.vista_base import VistaBase, cargar_imagen
 
 DIAS = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 MESES = (

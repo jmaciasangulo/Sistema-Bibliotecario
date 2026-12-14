@@ -17,7 +17,7 @@ from src.views.estilos import (
     RADIO_TARJETA,
     RELLENO_TARJETA,
 )
-from src.views.vistas.base import (
+from src.views.vistas.vista_base import (
     PanelLienzo,
     VistaBase,
     crear_boton_primario,

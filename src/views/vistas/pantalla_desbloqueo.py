@@ -26,7 +26,7 @@ from src.views.estilos import (
     RELLENO_TARJETA,
     RUTA_AVATAR_DEFECTO,
 )
-from src.views.vistas.base import (
+from src.views.vistas.vista_base import (
     PanelLienzo,
     VistaBase,
     cargar_imagen,
