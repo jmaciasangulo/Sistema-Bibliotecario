@@ -302,10 +302,7 @@ class PantallaDesbloqueo(VistaBase):
         anterior = self._indice
         self._indice = indice
         self._aplicar_seleccion(anterior)
-        if self._tamano_dibujado != (0, 0):
-            self._panel_tarjeta.actualizar(
-                self._tamano_dibujado[0] / 2, self._tamano_dibujado[1] / 2
-            )
+        self.actualizar_contenido()
 
     def _aplicar_estilo_fila(self, indice: int, seleccionada: bool) -> None:
         fila = self._filas[indice]

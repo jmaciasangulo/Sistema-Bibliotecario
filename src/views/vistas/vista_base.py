@@ -53,6 +53,27 @@ class VistaBase(ctk.CTkFrame):
         """Retorna las últimas dimensiones `(ancho, alto)` renderizadas."""
         return self._tamano_dibujado
 
+    def renderizar(self) -> None:
+        """Fuerza el cálculo de geometría y dibuja inmediatamente si hay tamaño válido."""
+        if self._id_redibujo is not None:
+            self.after_cancel(self._id_redibujo)
+            self._id_redibujo = None
+
+        self.update_idletasks()
+        ancho = self._lienzo.winfo_width()
+        alto = self._lienzo.winfo_height()
+        if (ancho < 2 or alto < 2) and self.master is not None:
+            ancho = self.master.winfo_width()
+            alto = self.master.winfo_height()
+
+        if ancho >= 2 and alto >= 2:
+            self._dibujar_en_dimensiones(ancho, alto)
+
+    def actualizar_contenido(self) -> None:
+        """Redibuja el contenido sobre el lienzo si ya fue renderizado previamente."""
+        if self._tamano_dibujado != (0, 0):
+            self._redibujar_contenido(*self._tamano_dibujado)
+
     def _al_cambiar_tamano(self, evento) -> None:
         if (evento.width, evento.height) == self._tamano_dibujado:
             return

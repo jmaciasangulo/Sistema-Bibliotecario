@@ -164,10 +164,7 @@ class PantallaAcceso(VistaBase):
                 before=self._boton_iniciar,
                 pady=(0, 14),
             )
-        if self._tamano_dibujado != (0, 0):
-            self._panel_tarjeta.actualizar(
-                self._tamano_dibujado[0] / 2, self._tamano_dibujado[1] / 2
-            )
+        self.actualizar_contenido()
 
     def limpiar_error(self) -> None:
         """Oculta el mensaje de error si está visible."""
@@ -177,10 +174,7 @@ class PantallaAcceso(VistaBase):
         self._etiqueta_error.pack_forget()
         self._etiqueta_error.configure(text="")
         self._campo_contrasena.pack_configure(pady=(0, 24))
-        if self._tamano_dibujado != (0, 0):
-            self._panel_tarjeta.actualizar(
-                self._tamano_dibujado[0] / 2, self._tamano_dibujado[1] / 2
-            )
+        self.actualizar_contenido()
 
     def limpiar_campos(self) -> None:
         """Limpia los campos de texto y cualquier error visible."""
