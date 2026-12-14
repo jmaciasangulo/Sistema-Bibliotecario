@@ -53,6 +53,10 @@ class VistaBase(ctk.CTkFrame):
         """Retorna las últimas dimensiones `(ancho, alto)` renderizadas."""
         return self._tamano_dibujado
 
+    def obtener_escala_widget(self) -> float:
+        """Retorna el factor de escala DPI vigente para este widget."""
+        return float(ctk.ScalingTracker.get_widget_scaling(self))
+
     def renderizar(self) -> None:
         """Fuerza el cálculo de geometría y dibuja inmediatamente si hay tamaño válido."""
         if self._id_redibujo is not None:
