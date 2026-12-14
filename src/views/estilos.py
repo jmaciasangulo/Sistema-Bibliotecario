@@ -9,6 +9,13 @@ RUTA_ICONO_LIBRO = RUTA_IMAGENES / "icono_libro.png"
 RUTA_INSTRUCCION = RUTA_IMAGENES / "instruccion_desbloqueo.png"
 RUTA_AVATAR_DEFECTO = RUTA_IMAGENES / "default_avatar.png"
 
+# Dimensiones base de la ventana principal
+TITULO_APLICACION = "PyLibrary."
+ANCHO_VENTANA_INICIAL = 1280
+ALTO_VENTANA_INICIAL = 720
+ANCHO_VENTANA_MINIMO = 1024
+ALTO_VENTANA_MINIMO = 640
+
 # Dimensiones base del diseño (MacBook Pro 16")
 ANCHO_DISENO = 1728
 ALTO_DISENO = 1117
