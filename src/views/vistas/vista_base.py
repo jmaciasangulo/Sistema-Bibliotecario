@@ -25,6 +25,8 @@ from src.views.estilos import (
 )
 from src.views.utilidades_imagen import ajustar_fondo, renderizar_superficie
 
+RETARDO_REDIBUJO_MS = 60
+
 
 class VistaBase(ctk.CTkFrame):
     """Vista base con fondo de pantalla responsivo dibujado en un CTkCanvas."""
@@ -58,18 +60,19 @@ class VistaBase(ctk.CTkFrame):
             self.after_cancel(self._id_redibujo)
             self._id_redibujo = None
         if self._tamano_dibujado == (0, 0):
-            self._dibujar()
+            self._dibujar_desde_lienzo()
         else:
-            self._id_redibujo = self.after(60, self._dibujar)
+            self._id_redibujo = self.after(RETARDO_REDIBUJO_MS, self._dibujar_desde_lienzo)
 
-    def _dibujar(self) -> None:
+    def _dibujar_desde_lienzo(self) -> None:
         self._id_redibujo = None
         ancho = self._lienzo.winfo_width()
         alto = self._lienzo.winfo_height()
-        if ancho < 2 or alto < 2:
-            return
-        self._tamano_dibujado = (ancho, alto)
+        if ancho >= 2 and alto >= 2:
+            self._dibujar_en_dimensiones(ancho, alto)
 
+    def _dibujar_en_dimensiones(self, ancho: int, alto: int) -> None:
+        self._tamano_dibujado = (ancho, alto)
         self._img_fondo = ImageTk.PhotoImage(ajustar_fondo(ancho, alto))
         self._lienzo.itemconfigure(self._id_fondo, image=self._img_fondo)
         self._lienzo.tag_lower(self._id_fondo)
