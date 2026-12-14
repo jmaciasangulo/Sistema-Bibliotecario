@@ -68,7 +68,7 @@ def renderizar_superficie(
     return img.resize((ancho, alto), Image.Resampling.LANCZOS)
 
 
-class VistaLienzo(ctk.CTkFrame):
+class VistaBase(ctk.CTkFrame):
     """Vista base con fondo de pantalla responsivo dibujado en un CTkCanvas."""
 
     def __init__(self, master) -> None:
@@ -122,7 +122,7 @@ class PanelLienzo:
 
     def __init__(
         self,
-        vista: VistaLienzo,
+        vista: VistaBase,
         relleno: int,
         ancho_minimo: int,
         radio: int,

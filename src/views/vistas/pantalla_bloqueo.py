@@ -14,7 +14,7 @@ from src.views.estilos import (
     RUTA_ICONO_LIBRO,
     RUTA_INSTRUCCION,
 )
-from src.views.vistas.base import VistaLienzo, cargar_imagen
+from src.views.vistas.base import VistaBase, cargar_imagen
 
 DIAS = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 MESES = (
@@ -23,7 +23,7 @@ MESES = (
 )
 
 
-class PantallaBloqueo(VistaLienzo):
+class PantallaBloqueo(VistaBase):
     """Vista inicial. Se desbloquea con un clic en cualquier parte o con Enter."""
 
     def __init__(self, master, al_desbloquear: Callable) -> None:

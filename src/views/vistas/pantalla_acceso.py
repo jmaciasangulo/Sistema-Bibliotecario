@@ -19,13 +19,13 @@ from src.views.estilos import (
 )
 from src.views.vistas.base import (
     PanelLienzo,
-    VistaLienzo,
+    VistaBase,
     crear_boton_primario,
     crear_campo,
 )
 
 
-class PantallaAcceso(VistaLienzo):
+class PantallaAcceso(VistaBase):
     """Vista de inicio de sesión tradicional con correo electrónico y contraseña."""
 
     def __init__(

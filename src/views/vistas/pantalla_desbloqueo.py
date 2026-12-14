@@ -28,7 +28,7 @@ from src.views.estilos import (
 )
 from src.views.vistas.base import (
     PanelLienzo,
-    VistaLienzo,
+    VistaBase,
     cargar_imagen,
     crear_boton_primario,
     crear_campo,
@@ -63,7 +63,7 @@ def _avatar_defecto_circular() -> Image.Image:
     return _recortar_avatar_circular(cargar_imagen(RUTA_AVATAR_DEFECTO, "RGBA"))
 
 
-class PantallaDesbloqueo(VistaLienzo):
+class PantallaDesbloqueo(VistaBase):
     """Vista de desbloqueo: muestra las cuentas guardadas y pide el PIN de la elegida."""
 
     def __init__(
