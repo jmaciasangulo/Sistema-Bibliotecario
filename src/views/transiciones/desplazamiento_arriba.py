@@ -19,13 +19,13 @@ UMBRAL_OCULTAR_TEXTO = 0.08
 
 
 def ease_out(t: float, potencia: int = 3) -> float:
-    """Curva de desaceleración (0.0 -> 1.0) configurable por potencia."""
+    """Curva de desaceleración `(0.0 -> 1.0)` configurable por potencia."""
     progreso = max(0.0, min(1.0, t))
     return 1.0 - (1.0 - progreso) ** potencia
 
 
 def _hex_a_rgb(color_hex: str) -> tuple[int, int, int]:
-    """Convierte un color hexadecimal '#RRGGBB' en una tupla RGB."""
+    """Convierte un color hexadecimal `#RRGGBB` en una tupla RGB."""
     limpio = color_hex.lstrip("#")
     if len(limpio) != 6:
         raise ValueError(f"Color hexadecimal inválido: {color_hex!r}")
@@ -33,7 +33,7 @@ def _hex_a_rgb(color_hex: str) -> tuple[int, int, int]:
 
 
 def interpolar_color(color_inicio: str, color_fin: str, factor: float) -> str:
-    """Interpola linealmente entre dos colores hexadecimales '#RRGGBB'."""
+    """Interpola linealmente entre dos colores hexadecimales `#RRGGBB`."""
     t = max(0.0, min(1.0, factor))
     r, g, b = (
         round(c1 + (c2 - c1) * t)
@@ -193,7 +193,7 @@ class TransicionDesplazamientoArriba(TransicionVista):
         vista_destino: ctk.CTkFrame,
         al_finalizar: Callable[[], None],
     ) -> None:
-        """Respaldo genérico para vistas CTkFrame sin lienzo."""
+        """Respaldo genérico para vistas `CTkFrame` sin `VistaBase`."""
         vista_destino.grid(row=0, column=0, sticky="nsew")
         vista_destino.update_idletasks()
         vista_origen.place(relx=0.0, rely=0.0, relwidth=1.0, relheight=1.0)
