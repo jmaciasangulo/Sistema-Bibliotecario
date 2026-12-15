@@ -80,15 +80,22 @@ class PantallaBloqueo(VistaBase):
         super().destroy()
 
     @staticmethod
-    def _formatear_fecha(ahora: datetime) -> str:
-        return f"{DIAS[ahora.weekday()]}, {ahora.day} de {MESES[ahora.month - 1]} de {ahora.year}"
+    def _obtener_fecha_y_hora(ahora: datetime | None = None) -> tuple[str, str]:
+        """Retorna `(fecha_formateada, hora_hh_mm)` para el instante dado."""
+        instante = datetime.now() if ahora is None else ahora
+        fecha = (
+            f"{DIAS[instante.weekday()]}, {instante.day} de "
+            f"{MESES[instante.month - 1]} de {instante.year}"
+        )
+        return fecha, instante.strftime("%H:%M")
 
     def _actualizar_reloj(self) -> None:
         ahora = datetime.now()
-        self.lienzo.itemconfigure("hora", text=ahora.strftime("%H:%M"))
-        self.lienzo.itemconfigure("fecha", text=self._formatear_fecha(ahora))
-        espera = 1000 - ahora.microsecond // 1000
-        self._id_reloj = self.after(espera, self._actualizar_reloj)
+        fecha, hora = self._obtener_fecha_y_hora(ahora)
+        self.lienzo.itemconfigure("hora", text=hora)
+        self.lienzo.itemconfigure("fecha", text=fecha)
+        espera_ms = 1000 - ahora.microsecond // 1000
+        self._id_reloj = self.after(espera_ms, self._actualizar_reloj)
 
     def _agregar_imagen(
         self, imagen: Image.Image, ancho_objetivo: int, x: float, y: float, anclaje: str
@@ -133,17 +140,17 @@ class PantallaBloqueo(VistaBase):
         centro_x = ancho / 2
         compensacion = round(max(0, alto - ALTO_DISENO * escala) * FACTOR_COMPENSACION_ALTO)
         y_fecha = round(POS_Y_FECHA_BASE * escala) + compensacion
-        ahora = datetime.now()
+        fecha, hora = self._obtener_fecha_y_hora()
         self.lienzo.create_text(
             centro_x, y_fecha, tags=("contenido", "fecha"), anchor="n", fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_MEDIA, -round(TAMANO_FUENTE_FECHA * escala)),
-            text=self._formatear_fecha(ahora),
+            text=fecha,
         )
         self.lienzo.create_text(
             centro_x, y_fecha + round(OFFSET_Y_HORA * escala), tags=("contenido", "hora"), anchor="n",
             fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_NEGRITA, -round(TAMANO_FUENTE_HORA * escala)),
-            text=ahora.strftime("%H:%M"),
+            text=hora,
         )
 
         # Imagen de instrucción de desbloqueo (abajo al centro).
