@@ -1,0 +1,96 @@
+"""Vista base con lienzo responsivo y soporte de animación para PyLibrary."""
+
+from __future__ import annotations
+
+import customtkinter as ctk
+from PIL import ImageTk
+
+from src.views.estilos import COLOR_FONDO
+from src.views.utilidades_imagen import ajustar_fondo
+
+RETARDO_REDIBUJO_MS = 60
+
+
+class VistaBase(ctk.CTkFrame):
+    """Vista base con fondo de pantalla responsivo dibujado en un `CTkCanvas`."""
+
+    def __init__(self, master) -> None:
+        super().__init__(master, fg_color=COLOR_FONDO, corner_radius=0)
+        self._lienzo = ctk.CTkCanvas(self, highlightthickness=0, bd=0, bg=COLOR_FONDO)
+        self._lienzo.pack(fill="both", expand=True)
+
+        self._id_fondo = self._lienzo.create_image(0, 0, anchor="nw", tags="fondo")
+        self._img_fondo: ImageTk.PhotoImage | None = None
+        self._id_redibujo: str | None = None
+        self._tamano_dibujado: tuple[int, int] = (0, 0)
+
+        self._lienzo.bind("<Configure>", self._al_cambiar_tamano)
+
+    @property
+    def lienzo(self) -> ctk.CTkCanvas:
+        """Retorna el lienzo principal de la vista."""
+        return self._lienzo
+
+    @property
+    def tamano_dibujado(self) -> tuple[int, int]:
+        """Retorna las últimas dimensiones `(ancho, alto)` renderizadas."""
+        return self._tamano_dibujado
+
+    def obtener_escala_widget(self) -> float:
+        """Retorna el factor de escala DPI vigente para este widget."""
+        return float(ctk.ScalingTracker.get_widget_scaling(self))
+
+    def renderizar(self) -> None:
+        """Fuerza el cálculo de geometría y dibuja inmediatamente si hay tamaño válido."""
+        if self._id_redibujo is not None:
+            self.after_cancel(self._id_redibujo)
+            self._id_redibujo = None
+
+        self.update_idletasks()
+        ancho = self._lienzo.winfo_width()
+        alto = self._lienzo.winfo_height()
+        if (ancho < 2 or alto < 2) and self.master is not None:
+            ancho = self.master.winfo_width()
+            alto = self.master.winfo_height()
+
+        if ancho >= 2 and alto >= 2:
+            self._dibujar_en_dimensiones(ancho, alto)
+
+    def actualizar_contenido(self) -> None:
+        """Redibuja el contenido sobre el lienzo si ya fue renderizado previamente."""
+        if self._tamano_dibujado != (0, 0):
+            self._redibujar_contenido(*self._tamano_dibujado)
+
+    def _al_cambiar_tamano(self, evento) -> None:
+        if (evento.width, evento.height) == self._tamano_dibujado:
+            return
+        if self._id_redibujo is not None:
+            self.after_cancel(self._id_redibujo)
+            self._id_redibujo = None
+        if self._tamano_dibujado == (0, 0):
+            self._dibujar_desde_lienzo()
+        else:
+            self._id_redibujo = self.after(RETARDO_REDIBUJO_MS, self._dibujar_desde_lienzo)
+
+    def _dibujar_desde_lienzo(self) -> None:
+        self._id_redibujo = None
+        ancho = self._lienzo.winfo_width()
+        alto = self._lienzo.winfo_height()
+        if ancho >= 2 and alto >= 2:
+            self._dibujar_en_dimensiones(ancho, alto)
+
+    def _dibujar_en_dimensiones(self, ancho: int, alto: int) -> None:
+        self._tamano_dibujado = (ancho, alto)
+        self._img_fondo = ImageTk.PhotoImage(ajustar_fondo(ancho, alto))
+        self._lienzo.itemconfigure(self._id_fondo, image=self._img_fondo)
+        self._lienzo.tag_lower(self._id_fondo)
+        self._redibujar_contenido(ancho, alto)
+
+    def _redibujar_contenido(self, ancho: int, alto: int) -> None:
+        """Subclases posicionan o redibujan su contenido sobre el fondo."""
+
+    def destroy(self) -> None:
+        if self._id_redibujo is not None:
+            self.after_cancel(self._id_redibujo)
+            self._id_redibujo = None
+        super().destroy()
