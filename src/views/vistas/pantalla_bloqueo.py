@@ -97,8 +97,20 @@ class PantallaBloqueo(VistaBase):
         espera_ms = 1000 - ahora.microsecond // 1000
         self._id_reloj = self.after(espera_ms, self._actualizar_reloj)
 
+    @staticmethod
+    def _calcular_escala(ancho: int, alto: int) -> float:
+        return max(
+            ESCALA_MINIMA,
+            min(ESCALA_MAXIMA, alto / ALTO_DISENO, ancho / ANCHO_DISENO * FACTOR_ANCHO_ESCALA),
+        )
+
     def _agregar_imagen(
-        self, imagen: Image.Image, ancho_objetivo: int, x: float, y: float, anclaje: str
+        self,
+        imagen: Image.Image,
+        ancho_objetivo: int,
+        x: float,
+        y: float,
+        anclaje: str,
     ) -> None:
         alto_objetivo = round(ancho_objetivo * imagen.height / imagen.width)
         foto = ImageTk.PhotoImage(
@@ -107,18 +119,11 @@ class PantallaBloqueo(VistaBase):
         self._imagenes.append(foto)
         self.lienzo.create_image(x, y, image=foto, anchor=anclaje, tags="contenido")
 
-    def _redibujar_contenido(self, ancho: int, alto: int) -> None:
-        escala = max(
-            ESCALA_MINIMA,
-            min(ESCALA_MAXIMA, alto / ALTO_DISENO, ancho / ANCHO_DISENO * FACTOR_ANCHO_ESCALA),
-        )
-        self.lienzo.delete("contenido")
-        self._imagenes.clear()
-
-        # Marca (icono de imagen + nombre).
+    def _dibujar_marca(self, escala: float) -> None:
         margen_x = round(MARGEN_MARCA_X * escala)
         margen_y = round(MARGEN_MARCA_Y * escala)
         ancho_icono = round(ANCHO_ICONO_LIBRO * escala)
+
         self._agregar_imagen(
             self._icono_libro,
             ancho_icono,
@@ -136,29 +141,46 @@ class PantallaBloqueo(VistaBase):
             tags="contenido",
         )
 
-        # Fecha y hora centradas.
+    def _dibujar_reloj(self, ancho: int, alto: int, escala: float) -> None:
         centro_x = ancho / 2
         compensacion = round(max(0, alto - ALTO_DISENO * escala) * FACTOR_COMPENSACION_ALTO)
         y_fecha = round(POS_Y_FECHA_BASE * escala) + compensacion
         fecha, hora = self._obtener_fecha_y_hora()
+
         self.lienzo.create_text(
-            centro_x, y_fecha, tags=("contenido", "fecha"), anchor="n", fill=COLOR_TEXTO_CLARO,
+            centro_x,
+            y_fecha,
+            tags=("contenido", "fecha"),
+            anchor="n",
+            fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_MEDIA, -round(TAMANO_FUENTE_FECHA * escala)),
             text=fecha,
         )
         self.lienzo.create_text(
-            centro_x, y_fecha + round(OFFSET_Y_HORA * escala), tags=("contenido", "hora"), anchor="n",
+            centro_x,
+            y_fecha + round(OFFSET_Y_HORA * escala),
+            tags=("contenido", "hora"),
+            anchor="n",
             fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_NEGRITA, -round(TAMANO_FUENTE_HORA * escala)),
             text=hora,
         )
 
-        # Imagen de instrucción de desbloqueo (abajo al centro).
+    def _dibujar_instruccion(self, ancho: int, alto: int, escala: float) -> None:
         self._agregar_imagen(
             self._instruccion,
             round(ANCHO_INSTRUCCION * escala),
-            centro_x,
+            ancho / 2,
             alto - round(MARGEN_INFERIOR_INSTRUCCION * escala),
             "s",
         )
+
+    def _redibujar_contenido(self, ancho: int, alto: int) -> None:
+        escala = self._calcular_escala(ancho, alto)
+        self.lienzo.delete("contenido")
+        self._imagenes.clear()
+
+        self._dibujar_marca(escala)
+        self._dibujar_reloj(ancho, alto, escala)
+        self._dibujar_instruccion(ancho, alto, escala)
         self.lienzo.focus_set()
