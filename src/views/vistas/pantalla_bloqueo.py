@@ -39,8 +39,8 @@ class PantallaBloqueo(VistaBase):
         self._desbloqueado: bool = False
 
         for evento in ("<Button-1>", "<Return>", "<KP_Enter>"):
-            self._lienzo.bind(evento, lambda _e: self._desbloquear())
-        self._lienzo.bind("<Map>", lambda _e: self._lienzo.focus_set())
+            self.lienzo.bind(evento, lambda _e: self._desbloquear())
+        self.lienzo.bind("<Map>", lambda _e: self.lienzo.focus_set())
 
         self._actualizar_reloj()
 
@@ -62,8 +62,8 @@ class PantallaBloqueo(VistaBase):
 
     def _actualizar_reloj(self) -> None:
         ahora = datetime.now()
-        self._lienzo.itemconfigure("hora", text=ahora.strftime("%H:%M"))
-        self._lienzo.itemconfigure("fecha", text=self._formatear_fecha(ahora))
+        self.lienzo.itemconfigure("hora", text=ahora.strftime("%H:%M"))
+        self.lienzo.itemconfigure("fecha", text=self._formatear_fecha(ahora))
         espera = 1000 - ahora.microsecond // 1000
         self._id_reloj = self.after(espera, self._actualizar_reloj)
 
@@ -75,11 +75,11 @@ class PantallaBloqueo(VistaBase):
             imagen.resize((ancho_objetivo, alto_objetivo), Image.Resampling.LANCZOS)
         )
         self._imagenes.append(foto)
-        self._lienzo.create_image(x, y, image=foto, anchor=anclaje, tags="contenido")
+        self.lienzo.create_image(x, y, image=foto, anchor=anclaje, tags="contenido")
 
     def _redibujar_contenido(self, ancho: int, alto: int) -> None:
         escala = max(0.5, min(1.0, alto / ALTO_DISENO, ancho / ANCHO_DISENO * 1.2))
-        self._lienzo.delete("contenido")
+        self.lienzo.delete("contenido")
         self._imagenes.clear()
 
         # Marca (icono de imagen + nombre).
@@ -88,7 +88,7 @@ class PantallaBloqueo(VistaBase):
         self._agregar_imagen(
             self._icono_libro, ancho_icono, margen_x, margen_y + round(10 * escala), "nw"
         )
-        self._lienzo.create_text(
+        self.lienzo.create_text(
             margen_x + ancho_icono + round(12 * escala),
             margen_y + round(22 * escala),
             text="PyLibrary.",
@@ -102,12 +102,12 @@ class PantallaBloqueo(VistaBase):
         centro_x = ancho / 2
         y_fecha = round(172 * escala) + round(max(0, alto - ALTO_DISENO * escala) * 0.12)
         ahora = datetime.now()
-        self._lienzo.create_text(
+        self.lienzo.create_text(
             centro_x, y_fecha, tags=("contenido", "fecha"), anchor="n", fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_MEDIA, -round(24 * escala)),
             text=self._formatear_fecha(ahora),
         )
-        self._lienzo.create_text(
+        self.lienzo.create_text(
             centro_x, y_fecha + round(30 * escala), tags=("contenido", "hora"), anchor="n",
             fill=COLOR_TEXTO_CLARO,
             font=(FUENTE_NEGRITA, -round(156 * escala)),
@@ -118,4 +118,4 @@ class PantallaBloqueo(VistaBase):
         self._agregar_imagen(
             self._instruccion, round(362 * escala), centro_x, alto - round(65 * escala), "s"
         )
-        self._lienzo.focus_set()
+        self.lienzo.focus_set()
