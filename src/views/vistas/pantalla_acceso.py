@@ -19,6 +19,7 @@ from src.views.estilos import (
     FUENTE_NORMAL,
     RADIO_TARJETA,
     RELLENO_TARJETA,
+    TITULO_APLICACION,
 )
 from src.views.vistas.vista_base import VistaBase
 
@@ -51,7 +52,7 @@ class PantallaAcceso(VistaBase):
     def _construir_tarjeta(self) -> None:
         """Crea los controles internos de la tarjeta de acceso."""
         encabezados = (
-            ("PyLibrary.", 30, FUENTE_NEGRITA, 22, COLOR_TEXTO_OSCURO, 24),
+            (TITULO_APLICACION, 30, FUENTE_NEGRITA, 22, COLOR_TEXTO_OSCURO, 24),
             ("Iniciar sesión", 38, FUENTE_NEGRITA, 30, COLOR_TEXTO_OSCURO, 6),
             (
                 "Accede al sistema de gestión de tu biblioteca.",
