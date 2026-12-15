@@ -1,4 +1,6 @@
-"""Pantalla de bloqueo: fondo, marca, fecha/hora en tiempo real e instrucción de desbloqueo."""
+"""Pantalla de bloqueo: fondo, marca, fecha/hora en tiempo real e instrucción."""
+
+from __future__ import annotations
 
 from datetime import datetime
 from typing import Callable
@@ -27,7 +29,7 @@ MESES = (
 class PantallaBloqueo(VistaBase):
     """Vista inicial. Se desbloquea con un clic en cualquier parte o con Enter."""
 
-    def __init__(self, master, al_desbloquear: Callable) -> None:
+    def __init__(self, master, al_desbloquear: Callable[[], object]) -> None:
         super().__init__(master)
         self._al_desbloquear = al_desbloquear
         self._icono_libro = cargar_imagen(RUTA_ICONO_LIBRO, "RGBA")
