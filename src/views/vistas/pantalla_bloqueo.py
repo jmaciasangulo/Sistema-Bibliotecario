@@ -183,4 +183,3 @@ class PantallaBloqueo(VistaBase):
         self._dibujar_marca(escala)
         self._dibujar_reloj(ancho, alto, escala)
         self._dibujar_instruccion(ancho, alto, escala)
-        self.lienzo.focus_set()
