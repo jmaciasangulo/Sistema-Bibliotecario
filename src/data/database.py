@@ -20,12 +20,24 @@ CAMPOS_TABLA_ADMINISTRADORES: types.MappingProxyType = MappingProxyType({
         "sesion_activa": "Sesion activa",
 })
 
+TABLA_MATERIALES: str = "materiales"
+CAMPOS_TABLA_MATERIALES: types.MappingProxyType = MappingProxyType({
+        "id_material": "ID de Material",
+        "titulo": "Título",
+        "autor": "Autor",
+        "tipo": "Tipo",
+        "cantidad_total": "Cantidad total",
+        "cantidad_disponible": "Cantidad disponible",
+})
+
 @inmutable("db_path")
 class Database:
     """Clase Gestora de Conexión a la base de datos"""
 
     TABLA_ADMINISTRADORES = TABLA_ADMINISTRADORES
     CAMPOS_TABLA_ADMINISTRADORES = CAMPOS_TABLA_ADMINISTRADORES
+    TABLA_MATERIALES = TABLA_MATERIALES
+    CAMPOS_TABLA_MATERIALES = CAMPOS_TABLA_MATERIALES
 
     def __init__(self, db_path: Path | str | None = None) -> None:
         """Inicializa la conexión a la base de datos"""
@@ -59,6 +71,23 @@ class Database:
                         CHECK (length(imagen_perfil) > 0),
                     sesion_activa INTEGER NOT NULL
                         CHECK (sesion_activa in (0, 1))
+                ) STRICT
+            ''')
+
+            cursor.execute(f'''
+                CREATE TABLE IF NOT EXISTS {self.TABLA_MATERIALES} (
+                    id_material TEXT PRIMARY KEY NOT NULL
+                        CHECK (length(trim(id_material)) > 0),
+                    titulo TEXT NOT NULL
+                        CHECK (length(trim(titulo)) > 0),
+                    autor TEXT NOT NULL
+                        CHECK (length(trim(autor)) > 0),
+                    tipo TEXT NOT NULL
+                        CHECK (length(trim(tipo)) > 0),
+                    cantidad_total INTEGER NOT NULL
+                        CHECK (cantidad_total >= 0),
+                    cantidad_disponible INTEGER NOT NULL
+                        CHECK (cantidad_disponible >= 0 AND cantidad_disponible <= cantidad_total)
                 ) STRICT
             ''')
 
