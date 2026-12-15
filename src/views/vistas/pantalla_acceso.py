@@ -140,7 +140,7 @@ class PantallaAcceso(VistaBase):
         placeholder: str,
         oculto: bool = False,
         pady_inferior: int = 16,
-    ) -> ctk.CTkEntry:
+    ) -> CampoTexto:
         """Agrega una etiqueta y un campo de texto al contenedor de la tarjeta."""
         self._crear_etiqueta(
             titulo,
@@ -151,14 +151,14 @@ class PantallaAcceso(VistaBase):
             margen_inferior=7,
         )
         campo = CampoTexto(self._contenedor, placeholder, oculto=oculto)
-        campo._entry.bind("<KeyRelease>", self._al_escribir, add="+")
+        campo.bind("<KeyRelease>", self._al_escribir, add="+")
         campo.pack(fill="x", pady=(0, pady_inferior))
         return campo
 
     def _vincular_eventos(self) -> None:
         for tecla in ("<Return>", "<KP_Enter>"):
-            self._campo_correo._entry.bind(tecla, self._al_presionar_enter_correo)
-            self._campo_contrasena._entry.bind(tecla, lambda _e: self._enviar())
+            self._campo_correo.bind(tecla, self._al_presionar_enter_correo)
+            self._campo_contrasena.bind(tecla, lambda _e: self._enviar())
 
     def _al_presionar_enter_correo(self, _evento) -> None:
         if self._campo_contrasena.get():
@@ -207,8 +207,8 @@ class PantallaAcceso(VistaBase):
 
     def limpiar_campos(self) -> None:
         """Limpia los campos de texto y cualquier error visible."""
-        self._campo_correo.delete(0, "end")
-        self._campo_contrasena.delete(0, "end")
+        self._campo_correo.limpiar()
+        self._campo_contrasena.limpiar()
         self.limpiar_error()
 
     def establecer_cargando(self, cargando: bool) -> None:
