@@ -1,9 +1,12 @@
 """Pantalla de acceso: formulario para iniciar sesión y añadir una nueva cuenta."""
 
+from __future__ import annotations
+
 from typing import Callable
 
 import customtkinter as ctk
 
+from src.views.componentes import BotonPrimario, CampoTexto, PanelLienzo
 from src.views.estilos import (
     ANCHO_CONTENIDO_TARJETA,
     COLOR_BORDE_TARJETA,
@@ -17,7 +20,6 @@ from src.views.estilos import (
     RADIO_TARJETA,
     RELLENO_TARJETA,
 )
-from src.views.componentes import BotonPrimario, CampoTexto, PanelLienzo
 from src.views.vistas.vista_base import VistaBase
 
 
