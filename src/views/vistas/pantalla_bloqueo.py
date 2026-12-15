@@ -39,12 +39,13 @@ class PantallaBloqueo(VistaBase):
         self._desbloqueado: bool = False
 
         for evento in ("<Button-1>", "<Return>", "<KP_Enter>"):
-            self.lienzo.bind(evento, lambda _e: self._desbloquear())
+            self.lienzo.bind(evento, lambda _e: self.desbloquear())
         self.lienzo.bind("<Map>", lambda _e: self.lienzo.focus_set())
 
         self._actualizar_reloj()
 
-    def _desbloquear(self) -> None:
+    def desbloquear(self) -> None:
+        """Ejecuta el callback de desbloqueo una sola vez."""
         if self._desbloqueado:
             return
         self._desbloqueado = True
