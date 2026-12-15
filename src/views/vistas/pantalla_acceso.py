@@ -34,7 +34,7 @@ class PantallaAcceso(VistaBase):
     ) -> None:
         super().__init__(master)
         self._al_iniciar_sesion = al_iniciar_sesion
-        self._error_visible: bool = False
+        self.error_visible: bool = False
 
         self._panel_tarjeta = PanelLienzo(
             self,
@@ -48,6 +48,11 @@ class PantallaAcceso(VistaBase):
 
         self._construir_tarjeta()
         self._vincular_eventos()
+
+    @property
+    def mensaje_error(self) -> str:
+        """Retorna el texto actual del mensaje de error."""
+        return str(self._etiqueta_error.cget("text"))
 
     def _construir_tarjeta(self) -> None:
         """Crea los controles internos de la tarjeta de acceso."""
@@ -137,7 +142,7 @@ class PantallaAcceso(VistaBase):
             self._campo_contrasena.focus_set()
 
     def _al_escribir(self, evento) -> None:
-        if self._error_visible and evento.keysym not in ("Return", "KP_Enter", "Tab"):
+        if self.error_visible and evento.keysym not in ("Return", "KP_Enter", "Tab"):
             self.limpiar_error()
 
     def _redibujar_contenido(self, ancho: int, alto: int) -> None:
@@ -155,8 +160,8 @@ class PantallaAcceso(VistaBase):
     def mostrar_error(self, mensaje: str) -> None:
         """Muestra un mensaje de error debajo de los campos del formulario."""
         self._etiqueta_error.configure(text=mensaje)
-        if not self._error_visible:
-            self._error_visible = True
+        if not self.error_visible:
+            self.error_visible = True
             self._campo_contrasena.pack_configure(pady=(0, 10))
             self._etiqueta_error.pack(
                 fill="x",
@@ -167,9 +172,9 @@ class PantallaAcceso(VistaBase):
 
     def limpiar_error(self) -> None:
         """Oculta el mensaje de error si está visible."""
-        if not self._error_visible:
+        if not self.error_visible:
             return
-        self._error_visible = False
+        self.error_visible = False
         self._etiqueta_error.pack_forget()
         self._etiqueta_error.configure(text="")
         self._campo_contrasena.pack_configure(pady=(0, 24))
