@@ -15,6 +15,7 @@ from src.views.estilos import (
     FUENTE_NEGRITA,
     RUTA_ICONO_LIBRO,
     RUTA_INSTRUCCION,
+    TITULO_APLICACION,
 )
 from src.views.utilidades_imagen import cargar_imagen
 from src.views.vistas.vista_base import VistaBase
@@ -92,7 +93,7 @@ class PantallaBloqueo(VistaBase):
         self.lienzo.create_text(
             margen_x + ancho_icono + round(12 * escala),
             margen_y + round(22 * escala),
-            text="PyLibrary.",
+            text=TITULO_APLICACION,
             font=(FUENTE_NEGRITA, -round(30 * escala)),
             fill=COLOR_TEXTO_CLARO,
             anchor="w",
