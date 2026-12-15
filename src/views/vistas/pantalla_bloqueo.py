@@ -26,6 +26,27 @@ MESES = (
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
 
+ESCALA_MINIMA = 0.5
+ESCALA_MAXIMA = 1.0
+FACTOR_ANCHO_ESCALA = 1.2
+
+MARGEN_MARCA_X = 52
+MARGEN_MARCA_Y = 40
+OFFSET_Y_ICONO = 10
+OFFSET_Y_TITULO = 22
+SEPARACION_ICONO_TITULO = 12
+ANCHO_ICONO_LIBRO = 24
+TAMANO_FUENTE_MARCA = 30
+
+POS_Y_FECHA_BASE = 172
+FACTOR_COMPENSACION_ALTO = 0.12
+TAMANO_FUENTE_FECHA = 24
+OFFSET_Y_HORA = 30
+TAMANO_FUENTE_HORA = 156
+
+ANCHO_INSTRUCCION = 362
+MARGEN_INFERIOR_INSTRUCCION = 65
+
 
 class PantallaBloqueo(VistaBase):
     """Vista inicial. Se desbloquea con un clic en cualquier parte o con Enter."""
@@ -80,21 +101,29 @@ class PantallaBloqueo(VistaBase):
         self.lienzo.create_image(x, y, image=foto, anchor=anclaje, tags="contenido")
 
     def _redibujar_contenido(self, ancho: int, alto: int) -> None:
-        escala = max(0.5, min(1.0, alto / ALTO_DISENO, ancho / ANCHO_DISENO * 1.2))
+        escala = max(
+            ESCALA_MINIMA,
+            min(ESCALA_MAXIMA, alto / ALTO_DISENO, ancho / ANCHO_DISENO * FACTOR_ANCHO_ESCALA),
+        )
         self.lienzo.delete("contenido")
         self._imagenes.clear()
 
         # Marca (icono de imagen + nombre).
-        margen_x, margen_y = round(52 * escala), round(40 * escala)
-        ancho_icono = round(24 * escala)
+        margen_x = round(MARGEN_MARCA_X * escala)
+        margen_y = round(MARGEN_MARCA_Y * escala)
+        ancho_icono = round(ANCHO_ICONO_LIBRO * escala)
         self._agregar_imagen(
-            self._icono_libro, ancho_icono, margen_x, margen_y + round(10 * escala), "nw"
+            self._icono_libro,
+            ancho_icono,
+            margen_x,
+            margen_y + round(OFFSET_Y_ICONO * escala),
+            "nw",
         )
         self.lienzo.create_text(
-            margen_x + ancho_icono + round(12 * escala),
-            margen_y + round(22 * escala),
+            margen_x + ancho_icono + round(SEPARACION_ICONO_TITULO * escala),
+            margen_y + round(OFFSET_Y_TITULO * escala),
             text=TITULO_APLICACION,
-            font=(FUENTE_NEGRITA, -round(30 * escala)),
+            font=(FUENTE_NEGRITA, -round(TAMANO_FUENTE_MARCA * escala)),
             fill=COLOR_TEXTO_CLARO,
             anchor="w",
             tags="contenido",
@@ -102,22 +131,27 @@ class PantallaBloqueo(VistaBase):
 
         # Fecha y hora centradas.
         centro_x = ancho / 2
-        y_fecha = round(172 * escala) + round(max(0, alto - ALTO_DISENO * escala) * 0.12)
+        compensacion = round(max(0, alto - ALTO_DISENO * escala) * FACTOR_COMPENSACION_ALTO)
+        y_fecha = round(POS_Y_FECHA_BASE * escala) + compensacion
         ahora = datetime.now()
         self.lienzo.create_text(
             centro_x, y_fecha, tags=("contenido", "fecha"), anchor="n", fill=COLOR_TEXTO_CLARO,
-            font=(FUENTE_MEDIA, -round(24 * escala)),
+            font=(FUENTE_MEDIA, -round(TAMANO_FUENTE_FECHA * escala)),
             text=self._formatear_fecha(ahora),
         )
         self.lienzo.create_text(
-            centro_x, y_fecha + round(30 * escala), tags=("contenido", "hora"), anchor="n",
+            centro_x, y_fecha + round(OFFSET_Y_HORA * escala), tags=("contenido", "hora"), anchor="n",
             fill=COLOR_TEXTO_CLARO,
-            font=(FUENTE_NEGRITA, -round(156 * escala)),
+            font=(FUENTE_NEGRITA, -round(TAMANO_FUENTE_HORA * escala)),
             text=ahora.strftime("%H:%M"),
         )
 
         # Imagen de instrucción de desbloqueo (abajo al centro).
         self._agregar_imagen(
-            self._instruccion, round(362 * escala), centro_x, alto - round(65 * escala), "s"
+            self._instruccion,
+            round(ANCHO_INSTRUCCION * escala),
+            centro_x,
+            alto - round(MARGEN_INFERIOR_INSTRUCCION * escala),
+            "s",
         )
         self.lienzo.focus_set()
