@@ -41,6 +41,18 @@ CAMPOS_TABLA_MATERIALES: types.MappingProxyType = MappingProxyType({
         "cantidad_disponible": "Cantidad disponible",
 })
 
+TABLA_PRESTAMOS: str = "prestamos"
+CAMPOS_TABLA_PRESTAMOS: types.MappingProxyType = MappingProxyType({
+        "id_prestamo": "ID de Préstamo",
+        "id_usuario": "ID de Usuario",
+        "id_material": "ID de Material",
+        "id_administrador": "ID de Administrador",
+        "fecha_prestamo": "Fecha de préstamo",
+        "fecha_limite": "Fecha límite",
+        "fecha_devolucion": "Fecha de devolución",
+        "estado": "Estado",
+})
+
 @inmutable("db_path")
 class Database:
     """Clase Gestora de Conexión a la base de datos"""
@@ -51,6 +63,8 @@ class Database:
     CAMPOS_TABLA_USUARIOS = CAMPOS_TABLA_USUARIOS
     TABLA_MATERIALES = TABLA_MATERIALES
     CAMPOS_TABLA_MATERIALES = CAMPOS_TABLA_MATERIALES
+    TABLA_PRESTAMOS = TABLA_PRESTAMOS
+    CAMPOS_TABLA_PRESTAMOS = CAMPOS_TABLA_PRESTAMOS
 
     def __init__(self, db_path: Path | str | None = None) -> None:
         """Inicializa la conexión a la base de datos"""
@@ -120,6 +134,30 @@ class Database:
                         CHECK (cantidad_total >= 0),
                     cantidad_disponible INTEGER NOT NULL
                         CHECK (cantidad_disponible >= 0 AND cantidad_disponible <= cantidad_total)
+                ) STRICT
+            ''')
+
+            cursor.execute(f'''
+                CREATE TABLE IF NOT EXISTS {self.TABLA_PRESTAMOS} (
+                    id_prestamo TEXT PRIMARY KEY NOT NULL
+                        CHECK (length(trim(id_prestamo)) > 0),
+                    id_usuario TEXT NOT NULL
+                        CHECK (length(trim(id_usuario)) > 0),
+                    id_material TEXT NOT NULL
+                        CHECK (length(trim(id_material)) > 0),
+                    id_administrador TEXT NOT NULL
+                        CHECK (length(trim(id_administrador)) > 0),
+                    fecha_prestamo TEXT NOT NULL
+                        CHECK (length(trim(fecha_prestamo)) > 0),
+                    fecha_limite TEXT NOT NULL
+                        CHECK (length(trim(fecha_limite)) > 0),
+                    fecha_devolucion TEXT
+                        CHECK (fecha_devolucion IS NULL OR length(trim(fecha_devolucion)) > 0),
+                    estado TEXT NOT NULL
+                        CHECK (estado in ('activo', 'devuelto', 'vencido')),
+                    FOREIGN KEY (id_usuario) REFERENCES {self.TABLA_USUARIOS} (id_usuario),
+                    FOREIGN KEY (id_material) REFERENCES {self.TABLA_MATERIALES} (id_material),
+                    FOREIGN KEY (id_administrador) REFERENCES {self.TABLA_ADMINISTRADORES} (id_administrador)
                 ) STRICT
             ''')
 
