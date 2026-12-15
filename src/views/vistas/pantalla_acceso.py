@@ -54,30 +54,57 @@ class PantallaAcceso(VistaBase):
         """Retorna el texto actual del mensaje de error."""
         return str(self._etiqueta_error.cget("text"))
 
+    def _crear_etiqueta(
+        self,
+        texto: str,
+        *,
+        fuente: str,
+        tamano: int,
+        color: str,
+        alto: int,
+        margen_inferior: int,
+    ) -> ctk.CTkLabel:
+        etiqueta = ctk.CTkLabel(
+            self._contenedor,
+            text=texto,
+            height=alto,
+            font=ctk.CTkFont(family=fuente, size=tamano),
+            text_color=color,
+            fg_color="transparent",
+            anchor="w",
+        )
+        etiqueta.pack(fill="x", pady=(0, margen_inferior))
+        return etiqueta
+
+    def _construir_encabezado(self) -> None:
+        self._crear_etiqueta(
+            TITULO_APLICACION,
+            fuente=FUENTE_NEGRITA,
+            tamano=22,
+            color=COLOR_TEXTO_OSCURO,
+            alto=30,
+            margen_inferior=24,
+        )
+        self._crear_etiqueta(
+            "Iniciar sesión",
+            fuente=FUENTE_NEGRITA,
+            tamano=30,
+            color=COLOR_TEXTO_OSCURO,
+            alto=38,
+            margen_inferior=6,
+        )
+        self._crear_etiqueta(
+            "Accede al sistema de gestión de tu biblioteca.",
+            fuente=FUENTE_NORMAL,
+            tamano=14,
+            color=COLOR_TEXTO_SECUNDARIO,
+            alto=21,
+            margen_inferior=24,
+        )
+
     def _construir_tarjeta(self) -> None:
         """Crea los controles internos de la tarjeta de acceso."""
-        encabezados = (
-            (TITULO_APLICACION, 30, FUENTE_NEGRITA, 22, COLOR_TEXTO_OSCURO, 24),
-            ("Iniciar sesión", 38, FUENTE_NEGRITA, 30, COLOR_TEXTO_OSCURO, 6),
-            (
-                "Accede al sistema de gestión de tu biblioteca.",
-                21,
-                FUENTE_NORMAL,
-                14,
-                COLOR_TEXTO_SECUNDARIO,
-                24,
-            ),
-        )
-        for texto, alto, fuente, tamano, color, pady_inf in encabezados:
-            ctk.CTkLabel(
-                self._contenedor,
-                text=texto,
-                height=alto,
-                font=ctk.CTkFont(family=fuente, size=tamano),
-                text_color=color,
-                fg_color="transparent",
-                anchor="w",
-            ).pack(fill="x", pady=(0, pady_inf))
+        self._construir_encabezado()
 
         self._campo_correo = self._agregar_campo(
             "Correo electrónico",
@@ -115,16 +142,14 @@ class PantallaAcceso(VistaBase):
         pady_inferior: int = 16,
     ) -> ctk.CTkEntry:
         """Agrega una etiqueta y un campo de texto al contenedor de la tarjeta."""
-        ctk.CTkLabel(
-            self._contenedor,
-            text=titulo,
-            height=18,
-            font=ctk.CTkFont(family=FUENTE_MEDIA, size=13),
-            text_color=COLOR_TEXTO_OSCURO,
-            fg_color="transparent",
-            anchor="w",
-        ).pack(fill="x", pady=(0, 7))
-
+        self._crear_etiqueta(
+            titulo,
+            fuente=FUENTE_MEDIA,
+            tamano=13,
+            color=COLOR_TEXTO_OSCURO,
+            alto=18,
+            margen_inferior=7,
+        )
         campo = CampoTexto(self._contenedor, placeholder, oculto=oculto)
         campo._entry.bind("<KeyRelease>", self._al_escribir, add="+")
         campo.pack(fill="x", pady=(0, pady_inferior))
