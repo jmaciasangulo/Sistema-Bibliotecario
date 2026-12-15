@@ -20,6 +20,17 @@ CAMPOS_TABLA_ADMINISTRADORES: types.MappingProxyType = MappingProxyType({
         "sesion_activa": "Sesion activa",
 })
 
+TABLA_USUARIOS: str = "usuarios"
+CAMPOS_TABLA_USUARIOS: types.MappingProxyType = MappingProxyType({
+        "id_usuario": "ID de Usuario",
+        "nombre": "Nombre",
+        "apellidos": "Apellidos",
+        "email": "Email",
+        "telefono": "Teléfono",
+        "fecha_registro": "Fecha de registro",
+        "activo": "Activo",
+})
+
 TABLA_MATERIALES: str = "materiales"
 CAMPOS_TABLA_MATERIALES: types.MappingProxyType = MappingProxyType({
         "id_material": "ID de Material",
@@ -36,6 +47,8 @@ class Database:
 
     TABLA_ADMINISTRADORES = TABLA_ADMINISTRADORES
     CAMPOS_TABLA_ADMINISTRADORES = CAMPOS_TABLA_ADMINISTRADORES
+    TABLA_USUARIOS = TABLA_USUARIOS
+    CAMPOS_TABLA_USUARIOS = CAMPOS_TABLA_USUARIOS
     TABLA_MATERIALES = TABLA_MATERIALES
     CAMPOS_TABLA_MATERIALES = CAMPOS_TABLA_MATERIALES
 
@@ -71,6 +84,25 @@ class Database:
                         CHECK (length(imagen_perfil) > 0),
                     sesion_activa INTEGER NOT NULL
                         CHECK (sesion_activa in (0, 1))
+                ) STRICT
+            ''')
+
+            cursor.execute(f'''
+                CREATE TABLE IF NOT EXISTS {self.TABLA_USUARIOS} (
+                    id_usuario TEXT PRIMARY KEY NOT NULL
+                        CHECK (length(trim(id_usuario)) > 0),
+                    nombre TEXT NOT NULL
+                        CHECK (length(trim(nombre)) > 0),
+                    apellidos TEXT NOT NULL
+                        CHECK (length(trim(apellidos)) > 0),
+                    email TEXT NOT NULL UNIQUE
+                        CHECK (length(trim(email)) > 0),
+                    telefono TEXT NOT NULL UNIQUE
+                        CHECK (length(trim(telefono)) > 0),
+                    fecha_registro TEXT NOT NULL
+                        CHECK (length(trim(fecha_registro)) > 0),
+                    activo INTEGER NOT NULL
+                        CHECK (activo in (0, 1))
                 ) STRICT
             ''')
 
